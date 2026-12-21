@@ -445,6 +445,7 @@ async function changePass() {
 async function render() {
   META = await api('GET', '/api/meta');
   if (location.hash === '#admin' || ROLE === 'admin') return adminHome();
+  if (location.hash === '#captain' || location.hash === '#customer') return home();
   if (ROLE === 'customer') {
     try { await api('GET', '/api/customer/orders'); return customerHome(); }
     catch { ROLE = ''; localStorage.removeItem('ws_role'); }
