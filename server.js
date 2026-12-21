@@ -146,6 +146,11 @@ route('GET', '/api/meta', (req, res) => {
     open: isOpen(), work_start: getSetting('work_start'), work_end: getSetting('work_end'),
     whatsapp: getSetting('whatsapp'), captains_open: getSetting('captains_open') === '1',
     admin_setup_done: !!getSetting('admin_password_hash'),
+    counters: {
+      pending_captains: db.prepare("SELECT COUNT(*) c FROM captains WHERE status='pending'").get().c,
+      customers: db.prepare('SELECT COUNT(*) c FROM customers').get().c,
+      pending_review: db.prepare("SELECT COUNT(*) c FROM orders WHERE status='pending_review'").get().c,
+    },
   });
 });
 route('GET', '/api/updates', (req, res) => {
