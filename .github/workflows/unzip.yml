@@ -1,0 +1,24 @@
+name: Unzip app
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract standalone app to repo root
+        run: |
+          if [ ! -f wassilha-standalone.zip ]; then echo "No zip to extract"; exit 0; fi
+          unzip -o wassilha-standalone.zip -d _extracted
+          cp -a _extracted/standalone/. .
+          rm -rf _extracted wassilha-standalone.zip
+          ls -la
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Nothing to commit"; exit 0; fi
+          git commit -m "Unzip wassilha app to repo root"
+          git push
