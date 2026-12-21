@@ -68,7 +68,7 @@ function home() {
     <button id="tab_c" class="on" onclick="authTab('customer')">عميل</button>
     <button id="tab_k" onclick="authTab('captain')">كابتن</button>
   </div><div id="auth"></div>${installCard()}<div id="upd"></div>`;
-  authTab('customer'); updatesHtml().then(h => $('#upd').innerHTML = h);
+  authTab(location.hash === '#captain' ? 'captain' : 'customer'); updatesHtml().then(h => $('#upd').innerHTML = h);
 }
 function authTab(role) {
   $('#tab_c').classList.toggle('on', role === 'customer');
