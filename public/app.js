@@ -15,8 +15,14 @@ const STATUS = { pending_review:'قيد مراجعة الإدارة', rejected_a
   accepted:'الكابتن في الطريق للمحل', price_pending:'بانتظار موافقتك على السعر', price_approved:'وافقت على السعر',
   purchased:'تم الشراء، في الطريق إليك', delivered:'تم التسليم', cancelled:'ملغي', dispute:'نزاع عند الإدارة' };
 const waLink = () => `https://wa.me/249${META.whatsapp.replace(/^0/,'')}`;
+let deferredInstall = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e;
+  document.querySelectorAll('.install-now').forEach(b => b.style.display = 'block'); });
+async function installNow() { if (!deferredInstall) return; deferredInstall.prompt();
+  await deferredInstall.userChoice; deferredInstall = null; }
 function installCard() {
-  return `<div class="card"><details><summary>كيف تنزّل التطبيق على هاتفك؟</summary>
+  return `<div class="card"><button class="gold install-now" style="display:${deferredInstall?'block':'none'};width:100%;font-size:18px" onclick="installNow()">📲 ثبّت تطبيق وصّلها على هاتفك</button>
+  <details><summary>كيف تنزّل التطبيق على هاتفك؟</summary>
   <h3>أندرويد (Chrome)</h3><p class="muted">افتح رابط التطبيق، اضغط ⋮ أعلى المتصفح، اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق»، ثم «تثبيت». تظهر أيقونة وصّلها كأي تطبيق.</p>
   <h3>آيفون (Safari)</h3><p class="muted">افتح الرابط في Safari، اضغط زر المشاركة ⤴، اختر «إضافة إلى الشاشة الرئيسية»، ثم «إضافة».</p>
   </details></div>`;
