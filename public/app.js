@@ -291,7 +291,7 @@ async function adminHome() {
       : `<p class="muted">أول مرة: اضبط كلمة سر الإدارة (عندك وحدك).</p>
       <label>كلمة سر جديدة</label><input id="a_pass" type="password">
       <button class="gold" onclick="adminSetup()">ضبط كلمة السر والدخول</button>`}
-    <div id="a_msg"></div></div>`;
+    <div id="a_msg"></div></div>${installCard()}`;
     return;
   }
   const s = ov.settings;
@@ -305,7 +305,7 @@ async function adminHome() {
     <p>صندوق العمولات: <b>${money(ov.commission_fund)}</b></p>
     <button class="ghost small" onclick="location.href='/api/admin/export'">تصدير البيانات JSON</button>
     <button class="ghost small" onclick="location.href='/api/admin/export-db'">نسخة قاعدة البيانات</button>
-  </div>
+  </div>${installCard()}
   <div class="card"><h2>مراجعة الطلبات والطلبات</h2><div id="a_orders">…</div></div>
   <div class="card"><h2>الكباتن</h2><div id="a_caps">…</div></div>
   <div class="card"><h2>طلبات شحن المحافظ</h2><div id="a_topups">…</div></div>
