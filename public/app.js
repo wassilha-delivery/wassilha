@@ -81,7 +81,7 @@ function authTab(role) {
   $('#tab_c').classList.toggle('on', role === 'customer');
   $('#tab_k').classList.toggle('on', role === 'captain');
   if (role === 'customer') {
-    $('#auth').innerHTML = `<div class="card"><h2>دخول العميل</h2>
+  $('#auth').innerHTML = `<div class="card"><h2>دخول العميل</h2>
     <p class="muted">برقم هاتفك فقط ورمز سري تختاره.</p>
     <label>رقم الهاتف</label><input id="phone" inputmode="tel" placeholder="09xxxxxxxx">
     <label>الرمز السري (PIN)</label><input id="pin" inputmode="numeric" type="password">
@@ -454,12 +454,12 @@ async function changePass() {
 async function render() {
   META = await api('GET', '/api/meta');
   if (location.hash === '#admin' || ROLE_PARAM === 'admin' || ROLE === 'admin') return adminHome();
-  if (location.hash === '#captain' || location.hash === '#customer' || ROLE_PARAM === 'captain' || ROLE_PARAM === 'customer') return home();
-  if (ROLE === 'customer') {
+  const want = ROLE_PARAM || (location.hash === '#captain' ? 'captain' : location.hash === '#customer' ? 'customer' : '');
+  if (ROLE === 'customer' && want !== 'captain') {
     try { await api('GET', '/api/customer/orders'); return customerHome(); }
     catch { ROLE = ''; localStorage.removeItem('ws_role'); }
   }
-  if (ROLE === 'captain') return captainHome();
+  if (ROLE === 'captain' && want !== 'customer') return captainHome();
   home();
 }
 window.addEventListener('hashchange', render);
