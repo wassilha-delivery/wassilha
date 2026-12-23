@@ -425,6 +425,17 @@ route('POST', '/api/admin/orders/:id/dispute', async (req, res, p) => {
   if (b.block_cod) db.prepare('UPDATE customers SET cod_blocked=1 WHERE id=?').run(o.customer_id);
   send(res, 200, { ok: true });
 });
+route('POST', '/api/admin/customers/reset-pin', async (req, res) => {
+  if (!admin(req, res)) return;
+  const b = await readBody(req); const phone = cleanPhone(b.phone);
+  if (phone.length < 9 || String(b.pin || '').length < 4)
+    return send(res, 400, { error: 'رقم هاتف صحيح ورمز سري جديد 4 أرقام على الأقل' });
+  const c = db.prepare('SELECT id FROM customers WHERE phone=?').get(phone);
+  if (!c) return send(res, 404, { error: 'لا حساب عميل بهذا الرقم — سجّل حسابًا جديدًا' });
+  db.prepare('UPDATE customers SET pin_hash=? WHERE id=?').run(hash(b.pin), c.id);
+  db.prepare("DELETE FROM sessions WHERE role='customer' AND user_id=?").run(c.id);
+  send(res, 200, { ok: true });
+});
 route('GET', '/api/admin/captains', (req, res) => {
   if (!admin(req, res)) return;
   send(res, 200, db.prepare('SELECT id,phone,name,plate,status,reject_reason,wallet,created_at FROM captains ORDER BY id DESC').all());
