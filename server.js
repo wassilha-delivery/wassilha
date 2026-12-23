@@ -436,6 +436,30 @@ route('POST', '/api/admin/customers/reset-pin', async (req, res) => {
   db.prepare("DELETE FROM sessions WHERE role='customer' AND user_id=?").run(c.id);
   send(res, 200, { ok: true });
 });
+route('POST', '/api/admin/accounts/delete', async (req, res) => {
+  if (!admin(req, res)) return;
+  const b = await readBody(req); const phone = cleanPhone(b.phone);
+  if (phone.length < 9) return send(res, 400, { error: 'أدخل رقم الهاتف' });
+  let deleted = [];
+  const cu = db.prepare('SELECT id FROM customers WHERE phone=?').get(phone);
+  if (cu) {
+    db.prepare('DELETE FROM orders WHERE customer_id=?').run(cu.id);
+    db.prepare("DELETE FROM sessions WHERE role='customer' AND user_id=?").run(cu.id);
+    db.prepare('DELETE FROM customers WHERE id=?').run(cu.id);
+    deleted.push('عميل');
+  }
+  const ca = db.prepare('SELECT id FROM captains WHERE phone=?').get(phone);
+  if (ca) {
+    db.prepare('UPDATE orders SET captain_id=NULL WHERE captain_id=?').run(ca.id);
+    db.prepare('DELETE FROM wallet_tx WHERE captain_id=?').run(ca.id);
+    db.prepare('DELETE FROM topups WHERE captain_id=?').run(ca.id);
+    db.prepare("DELETE FROM sessions WHERE role='captain' AND user_id=?").run(ca.id);
+    db.prepare('DELETE FROM captains WHERE id=?').run(ca.id);
+    deleted.push('كابتن');
+  }
+  if (!deleted.length) return send(res, 404, { error: 'لا حساب عميل أو كابتن بهذا الرقم' });
+  send(res, 200, { ok: true, deleted });
+});
 route('GET', '/api/admin/captains', (req, res) => {
   if (!admin(req, res)) return;
   send(res, 200, db.prepare('SELECT id,phone,name,plate,status,reject_reason,wallet,created_at FROM captains ORDER BY id DESC').all());
