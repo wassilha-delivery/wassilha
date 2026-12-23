@@ -2,6 +2,7 @@
 const $ = s => document.querySelector(s);
 const app = $('#app');
 let META = null, ROLE = localStorage.getItem('ws_role') || '';
+const ROLE_PARAM = new URLSearchParams(location.search).get('role');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money = n => Number(n || 0).toLocaleString('en-US');
 async function api(method, path, body) {
@@ -74,7 +75,7 @@ function home() {
     <button id="tab_c" class="on" onclick="authTab('customer')">عميل</button>
     <button id="tab_k" onclick="authTab('captain')">كابتن</button>
   </div><div id="auth"></div>${installCard()}<div id="upd"></div>`;
-  authTab(location.hash === '#captain' ? 'captain' : 'customer'); updatesHtml().then(h => $('#upd').innerHTML = h);
+  authTab((location.hash === '#captain' || ROLE_PARAM === 'captain') ? 'captain' : 'customer'); updatesHtml().then(h => $('#upd').innerHTML = h);
 }
 function authTab(role) {
   $('#tab_c').classList.toggle('on', role === 'customer');
@@ -449,8 +450,8 @@ async function changePass() {
 // ---------- Router ----------
 async function render() {
   META = await api('GET', '/api/meta');
-  if (location.hash === '#admin' || ROLE === 'admin') return adminHome();
-  if (location.hash === '#captain' || location.hash === '#customer') return home();
+  if (location.hash === '#admin' || ROLE_PARAM === 'admin' || ROLE === 'admin') return adminHome();
+  if (location.hash === '#captain' || location.hash === '#customer' || ROLE_PARAM === 'captain' || ROLE_PARAM === 'customer') return home();
   if (ROLE === 'customer') {
     try { await api('GET', '/api/customer/orders'); return customerHome(); }
     catch { ROLE = ''; localStorage.removeItem('ws_role'); }
