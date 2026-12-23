@@ -308,6 +308,11 @@ async function adminHome() {
   </div>${installCard()}
   <div class="card"><h2>مراجعة الطلبات والطلبات</h2><div id="a_orders">…</div></div>
   <div class="card"><h2>الكباتن</h2><div id="a_caps">…</div></div>
+  <div class="card"><h2>استرجاع رمز عميل</h2>
+    <p class="muted">لو عميل نسي رمزه السري، حدّد له رمزًا جديدًا برقم هاتفه ثم أخبره به.</p>
+    <label>رقم هاتف العميل</label><input id="rp_phone" inputmode="tel">
+    <label>الرمز السري الجديد</label><input id="rp_pin" inputmode="numeric">
+    <button class="gold" onclick="resetCustomerPin()">تعيين الرمز الجديد</button><div id="rp_msg"></div></div>
   <div class="card"><h2>طلبات شحن المحافظ</h2><div id="a_topups">…</div></div>
   <div class="card"><h2>الآراء والتقييم</h2><div id="a_fb">…</div>
     <h3>نشر تحديث</h3><label>العنوان</label><input id="u_title"><label>النص</label><textarea id="u_body"></textarea>
@@ -456,3 +461,9 @@ async function render() {
 window.addEventListener('hashchange', render);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 render();
+async function resetCustomerPin() {
+  try {
+    await api('POST', '/api/admin/customers/reset-pin', { phone: $('#rp_phone').value, pin: $('#rp_pin').value });
+    $('#rp_msg').innerHTML = '<p class="ok">تم تعيين الرمز الجديد — أخبر العميل به ليدخل به.</p>';
+  } catch (e) { $('#rp_msg').innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
