@@ -313,7 +313,10 @@ async function adminHome() {
     <p class="muted">لو عميل نسي رمزه السري، حدّد له رمزًا جديدًا برقم هاتفه ثم أخبره به.</p>
     <label>رقم هاتف العميل</label><input id="rp_phone" inputmode="tel">
     <label>الرمز السري الجديد</label><input id="rp_pin" inputmode="numeric">
-    <button class="gold" onclick="resetCustomerPin()">تعيين الرمز الجديد</button><div id="rp_msg"></div></div>
+    <button class="gold" onclick="resetCustomerPin()">تعيين الرمز الجديد</button>
+    <h3>حذف حساب تجريبي</h3>
+    <p class="muted">يحذف حساب العميل والكابتن المسجلين برقم الهاتف أعلاه نهائيًا، وتبقى الإدارة كما هي.</p>
+    <button class="bad" onclick="deleteTrialAccounts()">حذف حساب العميل والكابتن بهذا الرقم</button><div id="rp_msg"></div></div>
   <div class="card"><h2>طلبات شحن المحافظ</h2><div id="a_topups">…</div></div>
   <div class="card"><h2>الآراء والتقييم</h2><div id="a_fb">…</div>
     <h3>نشر تحديث</h3><label>العنوان</label><input id="u_title"><label>النص</label><textarea id="u_body"></textarea>
@@ -466,5 +469,13 @@ async function resetCustomerPin() {
   try {
     await api('POST', '/api/admin/customers/reset-pin', { phone: $('#rp_phone').value, pin: $('#rp_pin').value });
     $('#rp_msg').innerHTML = '<p class="ok">تم تعيين الرمز الجديد — أخبر العميل به ليدخل به.</p>';
+  } catch (e) { $('#rp_msg').innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+
+async function deleteTrialAccounts() {
+  if (!confirm('حذف حساب العميل والكابتن بهذا الرقم نهائيًا؟')) return;
+  try {
+    const r = await api('POST', '/api/admin/accounts/delete', { phone: $('#rp_phone').value });
+    $('#rp_msg').innerHTML = `<p class="ok">تم حذف: ${esc((r.deleted || []).join(' + '))}. الإدارة باقية كما هي.</p>`;
   } catch (e) { $('#rp_msg').innerHTML = `<p class="err">${esc(e.message)}</p>`; }
 }
