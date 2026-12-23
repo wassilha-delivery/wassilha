@@ -350,9 +350,9 @@ async function loadAdminOrders() {
     ${o.captain_name ? `<br>الكابتن: ${esc(o.captain_name)} ${esc(o.captain_phone)}` : ''}
     ${o.item_price ? `<br>سعر الطلب: ${money(o.item_price)}` : ''}</p>
     ${o.status === 'pending_review' ? `
-      <label>سعر التوصيل ${o.fee_is_estimate ? '(تقدير تلقائي)' : ''} — ${esc(o.fee_reason || '')}</label>
-      <input id="fee_${o.id}" value="${o.delivery_fee}" inputmode="numeric">
-      <label>سبب تعديل السعر (إن عدلته)</label><input id="fee_r_${o.id}">
+      <label>سعر التوصيل — حدّده حسب المكان</label>
+      <input id="fee_${o.id}" value="${o.delivery_fee || ''}" placeholder="مثال: 10000" inputmode="numeric">
+      <label>ملاحظة عن السعر (اختياري)</label><input id="fee_r_${o.id}">
       <label>تحديد المكان للكابتن (وصف/ملحوظة)</label><input id="loc_${o.id}" placeholder="مثال: جوار صيدلية كذا، الباب الأخضر">
       <div class="row"><button class="gold" onclick="adminApprove(${o.id})">اعتماد ونشر للكباتن</button>
       <button class="bad" onclick="adminReject(${o.id})">رفض</button></div>` :
