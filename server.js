@@ -92,17 +92,8 @@ function isOpen() {
   return h >= Number(getSetting('work_start')) && h < Number(getSetting('work_end'));
 }
 function estimateFee(origin, dest) {
-  const saved = db.prepare('SELECT fee FROM price_pairs WHERE origin_zone=? AND dest_zone=?').get(origin, dest);
-  if (saved) return { fee: saved.fee, estimate: 0, reason: 'سعر معتمد سابقًا من الإدارة' };
-  if (origin === 'السوق الكبير') {
-    const z = db.prepare('SELECT market_fee FROM zones WHERE name=?').get(dest);
-    if (z && z.market_fee) return { fee: z.market_fee, estimate: 0, reason: 'سعر السوق الكبير المعتمد' };
-  }
-  const zo = db.prepare('SELECT tier FROM zones WHERE name=?').get(origin);
-  const zd = db.prepare('SELECT tier FROM zones WHERE name=?').get(dest);
-  const diff = Math.abs((zo?.tier ?? 1) - (zd?.tier ?? 1));
-  const fee = [8000, 10000, 13000, 15000][Math.min(diff, 3)];
-  return { fee, estimate: 1, reason: 'تقدير تلقائي حسب بُعد الحيين — يراجعه المدير' };
+  // لا قائمة أسعار ولا تقدير تلقائي — المدير يحدد سعر التوصيل حسب المكان عند مراجعة الطلب
+  return { fee: 0, estimate: 0, reason: 'يحدده المدير حسب المكان عند مراجعة الطلب' };
 }
 
 // ---------- HTTP helpers ----------
@@ -141,7 +132,7 @@ function need(role) { return (req, res) => { const s = session(req);
 // ---------- Public ----------
 route('GET', '/api/meta', (req, res) => {
   send(res, 200, {
-    zones: db.prepare('SELECT name,tier,market_fee FROM zones ORDER BY tier,name').all(),
+    zones: db.prepare('SELECT name FROM zones ORDER BY tier,name').all(),
     shops: db.prepare('SELECT id,name,category,zone,lat,lng FROM shops ORDER BY category,name').all(),
     open: isOpen(), work_start: getSetting('work_start'), work_end: getSetting('work_end'),
     whatsapp: getSetting('whatsapp'), captains_open: getSetting('captains_open') === '1',
@@ -399,11 +390,9 @@ route('POST', '/api/admin/orders/:id/approve', async (req, res, p) => {
   const o = db.prepare('SELECT * FROM orders WHERE id=?').get(p.id);
   if (!o || o.status !== 'pending_review') return send(res, 400, { error: 'الطلب ليس قيد المراجعة' });
   const fee = Number(b.delivery_fee) || o.delivery_fee;
+  if (!fee || fee <= 0) return send(res, 400, { error: 'حدد سعر التوصيل حسب المكان قبل اعتماد الطلب' });
   db.prepare(`UPDATE orders SET status='open',delivery_fee=?,fee_reason=?,admin_location_note=?,admin_lat=?,admin_lng=?,updated_at=? WHERE id=?`)
     .run(fee, b.fee_reason || o.fee_reason, b.location_note || '', b.lat || null, b.lng || null, now(), o.id);
-  // السعر المعتمد بين حيين يُحفظ للمرة التالية
-  db.prepare('INSERT INTO price_pairs(origin_zone,dest_zone,fee) VALUES(?,?,?) ON CONFLICT(origin_zone,dest_zone) DO UPDATE SET fee=excluded.fee')
-    .run(o.origin_zone, o.dest_zone, fee);
   send(res, 200, { ok: true });
 });
 route('POST', '/api/admin/orders/:id/reject', async (req, res, p) => {
