@@ -1,4 +1,4 @@
-const CACHE = 'wassilha-v4';
+const CACHE = 'wassilha-v5';
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(['/', '/app.js', '/logo.jpg', '/icon.jpg', '/manifest.webmanifest'])));
   self.skipWaiting();
