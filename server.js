@@ -12,7 +12,9 @@ const PUBLIC_DIR = path.join(__dirname, 'public');
 const PRIVATE_DIR = path.join(__dirname, 'private');
 // صفحة الإدارة منفصلة تمامًا: لا تُخدم إلا عبر هذا المسار السري غير المعلن،
 // ولا يظهر في الواجهة العامة. دخول الإدارة وواجهاتها البرمجية تشترط بوابة هذا المسار.
-const ADMIN_PATH = '/admin-5e4d59cec6b75f6c77d16185fe3150f5';
+const ADMIN_PATH = process.env.ADMIN_PATH
+  ? '/' + String(process.env.ADMIN_PATH).replace(/^\/+/, '')
+    : '/admin-disabled-' + crypto.randomBytes(16).toString('hex');
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
 const DEFAULT_SETTINGS = {
