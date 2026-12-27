@@ -1,11 +1,14 @@
-// وصّلها — توصيل بورتسودان. خادم Node بدون مكتبات خارجية.
-// البيانات في ملف JSON داخل DATA_DIR (افتراضيًا ./data). انشر على أي خدمة تشغّل Node دائمًا (Bonto/Render/VPS).
+// وصّلها — توصيل بورتسودان. خادم Node (مكتبة pg وحدها لقاعدة Postgres).
+// الحفظ الأساسي: قاعدة Postgres عند ضبط DATABASE_URL (إضافة EthioDeploy المجانية
+// تحقنه تلقائيًا)؛ البيانات كلها صف JSON واحد في جدول wassilha_kv.
+// ملف JSON داخل DATA_DIR يبقى نسخة احتياطية/بديلة عاملة إن غاب DATABASE_URL
+// (Bonto/Railway/محليًا)، ولا يُعتمد عليه وحده على استضافة بلا قرص ثابت.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || process.env.SERVER_PORT || 3000;
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const DB_FILE = path.join(DATA_DIR, 'db.json');
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -14,8 +17,8 @@ const PRIVATE_DIR = path.join(__dirname, 'private');
 // ولا يظهر في الواجهة العامة. دخول الإدارة وواجهاتها البرمجية تشترط بوابة هذا المسار.
 const ADMIN_PATH = process.env.ADMIN_PATH
   ? '/' + String(process.env.ADMIN_PATH).replace(/^\/+/, '')
-    : '/admin-disabled-' + crypto.randomBytes(16).toString('hex');
-fs.mkdirSync(DATA_DIR, { recursive: true });
+  : '/admin-disabled-' + crypto.randomBytes(16).toString('hex');
+try { fs.mkdirSync(DATA_DIR, { recursive: true }); } catch {}
 
 const DEFAULT_SETTINGS = {
   commissionPct: 25, minTopup: 5000, advanceCap: 50000,
@@ -27,27 +30,33 @@ let db;
 const DB_BACKUP = DB_FILE + '.bak';
 // مدة الجلسة 30 يومًا لكل الأدوار، وتتجدد تلقائيًا أثناء الاستعمال (انظر auth)
 const SESSION_TTL = 30 * 864e5;
-function loadDb() {
-  try { db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8')); }
-  catch {
-    // إن تلف الملف الرئيسي أو غاب، ارجع لآخر نسخة احتياطية بدل البدء من الصفر
-    try { db = JSON.parse(fs.readFileSync(DB_BACKUP, 'utf8')); }
-    catch { db = null; }
-  }
-  if (!db || typeof db !== 'object') db = {};
+function normalizeDb(raw) {
+  const d = raw && typeof raw === 'object' ? raw : {};
   for (const k of ['admins','customers','captains','orders','topups','walletTx','notifications','sessions','audit','declines','adminShifts'])
-    if (!Array.isArray(db[k])) db[k] = [];
+    if (!Array.isArray(d[k])) d[k] = [];
   // الجلسات محفوظة في قاعدة البيانات نفسها فتبقى بعد إعادة تشغيل الخادم؛
   // نظّف المنتهية فقط عند الإقلاع
   const t = Date.now();
-  db.sessions = db.sessions.filter(s => s && s.tokenHash && s.expiresAt > t);
-  db.settings = { ...DEFAULT_SETTINGS, ...(db.settings || {}) };
-  if (db.settings.whatsapp === '0128028921') db.settings.whatsapp = '0963694005'; // ترحيل رقم واتساب العمل
+  d.sessions = d.sessions.filter(x => x && x.tokenHash && x.expiresAt > t);
+  d.settings = { ...DEFAULT_SETTINGS, ...(d.settings || {}) };
+  if (d.settings.whatsapp === '0128028921') d.settings.whatsapp = '0963694005'; // ترحيل رقم واتساب العمل
   // ترحيل: أول مدير هو المالك، والباقون مديرون بصلاحيات محدودة بفترة الدوام افتراضيًا
-  db.admins.forEach((a, i) => normalizeAdmin(a, i === 0));
-  db.seq = db.seq || 1000;
+  d.admins.forEach((a, i) => normalizeAdmin(a, i === 0));
+  d.seq = d.seq || 1000;
+  return d;
 }
-function saveDb() {
+function loadDbFile() {
+  let raw = null;
+  try { raw = JSON.parse(fs.readFileSync(DB_FILE, 'utf8')); }
+  catch {
+    // إن تلف الملف الرئيسي أو غاب، ارجع لآخر نسخة احتياطية بدل البدء من الصفر
+    try { raw = JSON.parse(fs.readFileSync(DB_BACKUP, 'utf8')); }
+    catch { raw = null; }
+  }
+  return normalizeDb(raw);
+}
+function loadDb() { db = loadDbFile(); }
+function saveDbFile() {
   const tmp = DB_FILE + '.tmp';
   const fd = fs.openSync(tmp, 'w');
   try { fs.writeFileSync(fd, JSON.stringify(db)); fs.fsyncSync(fd); }
@@ -57,7 +66,121 @@ function saveDb() {
   try { const dfd = fs.openSync(DATA_DIR, 'r'); try { fs.fsyncSync(dfd); } finally { fs.closeSync(dfd); } } catch {}
   try { fs.copyFileSync(DB_FILE, DB_BACKUP); } catch {}
 }
-loadDb(); saveDb();
+
+// ---------- حفظ Postgres (EthioDeploy) عبر مكتبة pg ----------
+// EthioDeploy يحقن DATABASE_URL تلقائيًا عند إضافة قاعدة Postgres، والقاعدة على
+// شبكة خاصة فلا حاجة لخيارات SSL؛ إن حمل الرابط sslmode=require فعّلنا SSL.
+// البيانات كلها صف JSON واحد (k='db') ونسختها السابقة في صف k='db.bak'.
+const DATABASE_URL = String(process.env.DATABASE_URL || process.env.POSTGRES_URL || '').trim();
+const REMOTE = !!DATABASE_URL;
+let storageMode = REMOTE ? 'postgres' : 'file';
+let remoteReady = false;      // لا كتابة بعيدة قبل نجاح التحميل الأول (حماية من مسح البيانات)
+let lastFlushed = null;       // آخر نسخة وصلت القاعدة، تُحفظ في db.bak عند الكتابة التالية
+let flushTimer = null, flushing = false, flushAgain = false;
+let pgPool = null;
+function getPool() {
+  if (pgPool) return pgPool;
+  const { Pool } = require('pg'); // تُحمَّل عند الحاجة فقط: وضع الملف يعمل دونها
+  const cfg = {
+    connectionString: DATABASE_URL,
+    max: 2,                        // ذاكرة الخطة المجانية 256MB: اتصالان يكفيان
+    idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 10000
+  };
+  if (/[?&]sslmode=(require|verify-ca|verify-full)/.test(DATABASE_URL))
+    cfg.ssl = { rejectUnauthorized: false };
+  pgPool = new Pool(cfg);
+  pgPool.on('error', e => console.error('postgres pool error:', e.message));
+  return pgPool;
+}
+async function remoteLoad() {
+  const pool = getPool();
+  await pool.query('CREATE TABLE IF NOT EXISTS wassilha_kv (k TEXT PRIMARY KEY, v TEXT NOT NULL, updated_at BIGINT NOT NULL)');
+  const r = await pool.query("SELECT v FROM wassilha_kv WHERE k = 'db'");
+  if (!r.rows.length) return null;
+  return JSON.parse(r.rows[0].v);
+}
+async function flushRemote() {
+  if (!REMOTE || !remoteReady) return false;
+  if (flushing) { flushAgain = true; return true; }
+  flushing = true;
+  try {
+    do {
+      flushAgain = false;
+      const snapshot = JSON.stringify(db);
+      let ok = false, delay = 1000;
+      for (let attempt = 0; attempt < 5 && !ok; attempt++) {
+        let client;
+        try {
+          client = await getPool().connect();
+          await client.query('BEGIN');
+          if (lastFlushed && lastFlushed !== snapshot)
+            await client.query(
+              "INSERT INTO wassilha_kv(k,v,updated_at) VALUES('db.bak',$1,$2) " +
+              "ON CONFLICT(k) DO UPDATE SET v=excluded.v, updated_at=excluded.updated_at",
+              [lastFlushed, Date.now()]);
+          await client.query(
+            "INSERT INTO wassilha_kv(k,v,updated_at) VALUES('db',$1,$2) " +
+            "ON CONFLICT(k) DO UPDATE SET v=excluded.v, updated_at=excluded.updated_at",
+            [snapshot, Date.now()]);
+          await client.query('COMMIT');
+          ok = true;
+        } catch (e) {
+          console.error('postgres flush failed:', e.message);
+          if (client) { try { await client.query('ROLLBACK'); } catch {} }
+          if (attempt < 4) { await new Promise(r => setTimeout(r, delay)); delay *= 2; }
+        } finally { if (client) client.release(); }
+      }
+      if (!ok) { // أعد المحاولة لاحقًا دون إيقاف التطبيق؛ النسخة المحلية محفوظة
+        clearTimeout(flushTimer);
+        flushTimer = setTimeout(() => { flushRemote().catch(() => {}); }, 30000);
+        return false;
+      }
+      lastFlushed = snapshot;
+    } while (flushAgain);
+    return true;
+  } finally { flushing = false; }
+}
+function scheduleFlush() {
+  if (!REMOTE || !remoteReady) return;
+  clearTimeout(flushTimer);
+  flushTimer = setTimeout(() => { flushRemote().catch(e => console.error(e)); }, 250);
+}
+function saveDb() {
+  // الملف المحلي نسخة احتياطية دائمًا؛ على استضافة بلا قرص ثابت قد تفشل كتابته فلا نوقف التطبيق
+  try { saveDbFile(); } catch (e) { if (!REMOTE) throw e; }
+  scheduleFlush();
+}
+async function initDb() {
+  loadDb();
+  if (!REMOTE) { saveDb(); return; }
+  // القاعدة قد تستيقظ ببطء عند أول اتصال بعد نوم التطبيق: أعد المحاولة قبل الاستسلام
+  let remote = undefined, delay = 1000;
+  for (let attempt = 0; attempt < 6 && remote === undefined; attempt++) {
+    try { remote = await remoteLoad(); }
+    catch (e) {
+      console.error('postgres load failed:', e.message);
+      if (attempt < 5) { await new Promise(r => setTimeout(r, delay)); delay = Math.min(delay * 2, 15000); }
+    }
+  }
+  if (remote === undefined) {
+    // لم تصل القاعدة: اعمل بالملف المحلي ولا تكتب بعيدًا أبدًا حتى لا تمسح بيانات قائمة
+    storageMode = 'file-fallback';
+    console.error('WARNING: postgres unreachable, running on local file only; remote writes disabled');
+    try { saveDbFile(); } catch {}
+    return;
+  }
+  remoteReady = true;
+  if (remote) {
+    db = normalizeDb(remote);
+    lastFlushed = JSON.stringify(db);
+    try { saveDbFile(); } catch {}
+  } else {
+    // قاعدة فارغة: ازرعها من الملف المحلي إن وجد، وإلا ابدأ فارغًا لاستيراد الإنتاج
+    await flushRemote();
+  }
+  console.log('storage: postgres ready, captains=' + db.captains.length + ' customers=' + db.customers.length);
+}
 // ---------- صلاحيات الإدارة: مستويات قابلة للتوسع يتحكم فيها المالك ----------
 // accessLevel: 'owner' مالك | 'shift' محدود بفترة الدوام (افتراضي) | 'full' كاملة | 'custom' خيارات فردية
 // permissions: dataScope 'shift'|'all' + مفاتيح فردية يمكن منحها/سحبها لاحقًا دون إعادة بناء
@@ -282,7 +405,7 @@ async function api(req, res, url) {
   // عدّادات عامة للمراقبة فقط: أعداد مجردة دون أي بيانات شخصية أو إعدادات،
   // حتى تصل المالك إشعارات التسجيل الجديد وهو بعيد عن التطبيق
   if (p === '/api/meta') return send(res, 200, {
-    ok: true,
+    ok: true, storage: storageMode,
     counters: {
       captains: db.captains.length,
       pending_captains: db.captains.filter(c => c.status === 'pending').length,
@@ -299,10 +422,11 @@ async function api(req, res, url) {
     const incoming = body && body.db;
     if (!incoming || typeof incoming !== 'object' || !Array.isArray(incoming.admins) || !incoming.admins.length)
       return fail(res, 400, 'بيانات استيراد غير صالحة');
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-    fs.writeFileSync(DB_FILE, JSON.stringify(incoming));
-    loadDb();
+    if (REMOTE && !remoteReady) return fail(res, 503, 'قاعدة البيانات غير جاهزة بعد، جرّب بعد قليل');
+    db = normalizeDb(incoming);
     saveDb();
+    // الاستيراد لا ينجح إلا بعد وصوله قاعدة البيانات فعلًا
+    if (REMOTE && !(await flushRemote())) return fail(res, 503, 'تعذّر حفظ الاستيراد في قاعدة البيانات، جرّب تاني');
     return send(res, 200, { ok: true, counters: {
       captains: db.captains.length, customers: db.customers.length,
       pending_captains: db.captains.filter(c => c.status === 'pending').length,
@@ -838,4 +962,15 @@ const server = http.createServer(async (req, res) => {
     if (!res.headersSent) fail(res, 500, 'حدث خطأ، جرّب تاني');
   }
 });
-server.listen(PORT, () => console.log('wassilha listening on ' + PORT));
+let shuttingDown = false;
+async function shutdown(sig) {
+  if (shuttingDown) return; shuttingDown = true;
+  console.log('shutdown ' + sig + ', flushing…');
+  try { await Promise.race([flushRemote(), new Promise(r => setTimeout(r, 5000))]); } catch {}
+  process.exit(0);
+}
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));
+initDb()
+  .catch(e => { console.error('initDb failed, file mode:', e); storageMode = 'file-fallback'; })
+  .finally(() => server.listen(PORT, () => console.log('wassilha listening on ' + PORT + ' storage=' + storageMode)));
