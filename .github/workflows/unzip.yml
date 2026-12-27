@@ -9,16 +9,31 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Extract standalone app to repo root
+      - name: Replace code with package contents
         run: |
-          if [ ! -f wassilha-standalone.zip ]; then echo "No zip to extract"; exit 0; fi
-          unzip -o wassilha-standalone.zip -d _extracted
-          cp -a _extracted/standalone/. .
-          rm -rf _extracted wassilha-standalone.zip
-          ls -la
+          set -eu
+          if [ ! -f wassilha-github.zip ]; then echo "No zip to extract"; exit 0; fi
+          echo "Package contents:"
+          unzip -Z1 wassilha-github.zip
+          if unzip -Z1 wassilha-github.zip | grep -E '(^|/)data(/|$)|(^|/)db\.json$'; then echo "ABORT: package contains data/ or db.json"; exit 1; fi
+          rm -rf _extracted
+          unzip -o wassilha-github.zip -d _extracted
+          SRC=_extracted
+          if [ ! -f "$SRC/server.js" ]; then
+            for d in "$SRC"/*/; do if [ -f "${d}server.js" ]; then SRC="${d%/}"; break; fi; done
+          fi
+          echo "Source dir: $SRC"
+          test -f "$SRC/server.js"
+          test -f "$SRC/package.json"
+          if [ -e "$SRC/data" ] || [ -e "$SRC/db.json" ]; then echo "ABORT: extracted data/ or db.json"; exit 1; fi
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github ! -name wassilha-github.zip ! -name _extracted -exec rm -rf {} +
+          cp -a "$SRC"/. .
+          rm -rf _extracted wassilha-github.zip
+          if [ -e data ] || [ -e db.json ]; then echo "ABORT: data/ or db.json present after extract"; exit 1; fi
+          find . -path ./.git -prune -o -type f -print | sort
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if git diff --cached --quiet; then echo "Nothing to commit"; exit 0; fi
-          git commit -m "Unzip wassilha app to repo root"
+          git commit -m "Update Wassilha code from package"
           git push
