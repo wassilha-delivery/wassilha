@@ -55,7 +55,7 @@ label{color:var(--muted);font-size:14px}
 .chip.on{background:var(--green);color:#04240f;font-weight:800}
 .big{font-size:22px;font-weight:800}
 a{color:var(--green)}
-.hide{display:none!important}
+.devbanner{background:#3a2a0a;color:#ffe9a8;border:1px solid #8a6d1f;border-radius:14px;padding:12px 14px;margin:0 0 14px;text-align:center;line-height:1.7;font-size:15px}.hide{display:none!important}
 </style>
 </head>
 <body>
@@ -124,7 +124,7 @@ function wireInstall(){
 function header(){
   const open=info&&info.open;
   return `${installBtn()}<h1>وصّلها</h1><p class="sub">توصيل طلبات داخل بورتسودان</p>
-  <span class="pill">${open?'مفتوح الآن — لحد 9 ليلًا':'مغلق الآن — من 8 صباحًا إلى 9 ليلًا'} 🕘</span>`;
+  <span class="pill">${open?'مفتوح الآن — لحد 9 ليلًا':'مغلق الآن — من 8 صباحًا إلى 9 ليلًا'} 🕘</span><div class="devbanner"><b>تنبيه:</b> تطبيق وصّلها ما زال تحت التطوير والنشر، وسيُفتتح قريبًا في الأيام القادمة. حسابك مفتوح ومحفوظ، وسنخبرك عند انطلاق التطبيق.</div>`;
 }
 function showErr(el,msg){el.textContent=msg;el.style.display='block'}
 function fileToDataUrl(input,previewEl){
