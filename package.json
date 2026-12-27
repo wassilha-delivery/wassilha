@@ -1,1 +1,1 @@
-{"description":"وصّلها — تطبيق توصيل داخل بورتسودان","engines":{"node":">=22"},"name":"wassilha","private":true,"scripts":{"start":"node server.js"},"version":"1.0.0"}
+{"name": "wassilha", "version": "1.0.0", "private": true, "description": "وصّلها — توصيل بورتسودان", "scripts": {"start": "node server.js"}, "engines": {"node": ">=22"}}

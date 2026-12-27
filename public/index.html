@@ -1,44 +1,472 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>وصّلها — توصيل داخل بورتسودان</title>
-<meta name="theme-color" content="#0b4f5c">
-<link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" href="/icon.jpg">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3d2e">
+<title>وصّلها | توصيل بورتسودان</title>
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icon-v2-192.png">
 <style>
-:root{--teal:#0b4f5c;--teal2:#083a44;--gold:#e3b34e;--bg:#f4f1e8;--card:#fff;--ink:#17323a;--muted:#6b7d83;--bad:#b3261e;--ok:#1c7c43}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:linear-gradient(160deg,var(--teal),var(--teal2));color:#fff;padding:14px 16px;display:flex;gap:12px;align-items:center}
-header img{width:56px;height:56px;border-radius:14px;object-fit:cover}
-header h1{margin:0;font-size:24px;color:var(--gold)}header p{margin:2px 0 0;font-size:13px;opacity:.9}
-main{max-width:640px;margin:0 auto;padding:14px}
-.card{background:var(--card);border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 1px 6px rgba(0,0,0,.08)}
-h2{margin:0 0 10px;font-size:18px;color:var(--teal)}h3{margin:14px 0 6px;font-size:15px;color:var(--teal)}
-label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
-input,select,textarea{width:100%;padding:11px;border:1px solid #cfd8da;border-radius:10px;font-size:16px;background:#fff}
-button{background:var(--teal);color:#fff;border:0;border-radius:12px;padding:12px 16px;font-size:16px;cursor:pointer;width:100%;margin-top:12px}
-button.gold{background:var(--gold);color:#3a2c05;font-weight:700}
-button.ghost{background:#e8eef0;color:var(--teal)}button.bad{background:var(--bad)}button.small{width:auto;padding:8px 12px;font-size:14px;margin:4px 2px}
-.row{display:flex;gap:8px}.row>*{flex:1}
-.badge{display:inline-block;background:#e8eef0;color:var(--teal);border-radius:20px;padding:2px 10px;font-size:12px;margin:2px}
-.badge.gold{background:var(--gold);color:#3a2c05}.badge.bad{background:#f9dedc;color:var(--bad)}.badge.ok{background:#d9f0e2;color:var(--ok)}
-.muted{color:var(--muted);font-size:13px}.err{color:var(--bad);font-size:14px;margin-top:8px}.good{color:var(--ok);font-size:14px;margin-top:8px}
-.tabs{display:flex;gap:8px;margin:12px 0}.tabs button{margin:0;background:#e8eef0;color:var(--teal)}
-.tabs button.on{background:var(--teal);color:#fff}
-.order{border:1px solid #e2e8ea;border-radius:12px;padding:12px;margin:10px 0}
-.big{font-size:20px;font-weight:700;color:var(--teal)}
-a.wa{display:block;text-align:center;background:#25d366;color:#fff;text-decoration:none;border-radius:12px;padding:12px;margin-top:12px;font-weight:700}
-img.doc{max-width:100%;border-radius:10px;margin-top:6px}
-.stars button{width:auto;background:none;font-size:26px;color:#ccc;padding:2px;margin:0}.stars button.on{color:var(--gold)}
-details summary{cursor:pointer;color:var(--teal);font-weight:700}
-.hidden{display:none}
+:root{--bg:#0a1512;--card:#12241e;--card2:#173028;--green:#1db954;--green2:#17a34a;--text:#eef6f1;--muted:#9db8ab;--red:#ff5252;--line:#224237}
+*{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+body{margin:0;background:var(--bg);color:var(--text);padding-bottom:84px}
+.wrap{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:34px;margin:6px 0 2px;color:var(--green);text-align:center}
+.sub{text-align:center;color:var(--muted);margin:0 0 10px}
+.pill{display:block;width:fit-content;margin:0 auto 14px;background:var(--card2);border:1px solid var(--line);padding:6px 14px;border-radius:99px;color:var(--muted);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font-size:17px;font-weight:700;background:var(--green);color:#04240f;cursor:pointer;margin:10px 0}
+.btn:active{background:var(--green2)}
+.btn.ghost{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+.btn.danger{background:#3a1414;color:#ff8a8a;border:1px solid #5c2020}
+.btn.small{width:auto;display:inline-block;padding:9px 16px;font-size:15px;margin:4px}
+input,select,textarea{width:100%;background:#0d1d17;border:1px solid var(--line);border-radius:12px;color:var(--text);padding:13px;font-size:16px;margin:6px 0 12px}
+label{color:var(--muted);font-size:14px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.tab{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 8px;text-align:center;font-size:18px;font-weight:700;cursor:pointer;color:var(--text)}
+.tab.on{background:var(--green);color:#04240f}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:14px;padding:4px;margin:10px 0}
+.seg button{border:0;background:transparent;color:var(--muted);padding:12px;border-radius:11px;font-size:16px;font-weight:700;cursor:pointer}
+.seg button.on{background:var(--green);color:#04240f}
+.err{background:#3a1414;color:#ff9c9c;border-radius:12px;padding:12px;margin:10px 0;display:none}
+.ok{background:#0f3520;color:#8fe6ae;border-radius:12px;padding:12px;margin:10px 0;display:none}
+.muted{color:var(--muted)} .red{color:var(--red);font-weight:800} .green{color:var(--green);font-weight:800}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bottomnav{position:fixed;bottom:0;left:0;right:0;background:#0d1d17;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr 1fr;z-index:20}
+.bottomnav button{background:none;border:0;color:var(--muted);padding:12px 4px 16px;font-size:15px;font-weight:700;cursor:pointer}
+.bottomnav button.on{color:var(--green)}
+.badge{background:var(--red);color:#fff;border-radius:99px;padding:1px 8px;font-size:12px;vertical-align:top}
+.filebox{display:block;border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--muted);cursor:pointer;margin:6px 0 12px}
+.filebox img{max-width:100%;max-height:180px;border-radius:10px}
+.popup{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:50;padding:18px}
+.popup .card{max-width:440px;width:100%}
+/* بطاقة الطلب الجديد على نمط مرسال: بيضاء في المنتصف، علامة استفهام في دائرة */
+.neworder{background:#fff;color:#14201a;border-radius:18px;padding:26px 18px 18px;margin:12px 0;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.35)}
+.neworder .qmark{width:64px;height:64px;margin:0 auto 10px;border:3px solid var(--green);border-radius:50%;color:var(--green2);font-size:38px;font-weight:800;line-height:58px}
+.neworder h2{margin:4px 0 8px;font-size:24px;color:#0b3d2e}
+.neworder .route{font-size:19px;font-weight:700;margin:6px 0}
+.neworder .fee{color:#d32f2f;font-size:21px;font-weight:800;margin:8px 0 4px}
+.neworder .acts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.neworder .acts .btn{margin:0}
+.neworder .acts .btn.decline{background:#fff;color:#d32f2f;border:2px solid #d32f2f}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:99px;padding:8px 14px;cursor:pointer;font-size:15px}
+.chip.on{background:var(--green);color:#04240f;font-weight:800}
+.big{font-size:22px;font-weight:800}
+a{color:var(--green)}
+.hide{display:none!important}
 </style>
 </head>
 <body>
-<header><img src="/logo.jpg" alt="وصّلها"><div><h1>وصّلها</h1><p>توصيل داخل بورتسودان… لحدي بابك</p></div></header>
-<main id="app"><p class="muted">جارٍ التحميل…</p></main>
-<script src="/app.js?v=9"></script>
+<div class="wrap" id="app"></div>
+<nav class="bottomnav hide" id="nav"></nav>
+<div class="popup" id="popup"><div class="card" id="popupCard"></div></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const params=new URLSearchParams(location.search);
+const lockedRole=params.get('role')==='captain'?'captain':params.get('role')==='customer'?'customer':null;
+let authRole=lockedRole||(localStorage.getItem('w_last_role')==='captain'?'captain':'customer');
+let role=authRole;
+let token=localStorage.getItem('w_token_'+role)||'';
+let info=null, me=null, view='home', pollTimer=null, seenOrders=new Set(), firstPoll=true;
+let authMode='login';
+
+async function api(path,opts={}){
+  let r;
+  try{
+    r=await fetch(path,{method:opts.method||'GET',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:opts.body?JSON.stringify(opts.body):undefined});
+  }catch(e){
+    // انقطاع شبكة أو الخادم نايم وبيصحى: ليست نهاية جلسة، لا نمسح التوكن
+    return {ok:false,_status:0,error:'الاتصال مقطوع أو الخادم بيصحى، جرّب تاني بعد ثواني'};
+  }
+  const d=await r.json().catch(()=>({ok:false,error:'حدث خطأ، جرّب تاني'}));
+  d._status=r.status;
+  // لا تُمسح الجلسة إلا عند رفض مؤكد من الخادم (401)، لا عند أخطاء مؤقتة
+  if(r.status===401&&token&&path!=='/api/login'&&path!=='/api/logout'){
+    const wasIn=!!me; clearSession(); if(wasIn) renderAuth();
+  }
+  return d;
+}
+function clearSession(){
+  localStorage.removeItem('w_token_'+role);
+  token='';me=null;
+  clearInterval(pollTimer);
+}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString('en-US');
+function statusAr(s){return{review:'بانتظار مراجعة الإدارة',available:'بانتظار كابتن',accepted:'الكابتن في الطريق',delivered:'تم التسليم',rejected:'اترفض',cancelled:'ملغي',pending:'بانتظار الاعتماد',approved:'معتمد'}[s]||s}
+function orderCard(o,extra=''){
+  return `<div class="card"><div class="row"><b>طلب رقم ${o.id}</b><span class="green">${statusAr(o.status)}</span></div>
+  <p>من: ${esc(o.fromText)}<br>إلى: ${esc(o.neighborhood||o.locationText)}${o.square?' — مربع '+esc(o.square):''}${o.locationText&&o.neighborhood?'<br>'+esc(o.locationText):''}
+  ${o.placeNote?'<br>ملحوظة الإدارة: '+esc(o.placeNote):''}
+  ${o.items?`<br>${role==='captain'?'طلبات العميل':'طلباتك'}: ${esc(o.items)}`:''}
+  ${o.fee?`<br>سعر التوصيل: <span class="red">${fmt(o.fee)} جنيه</span>`:''}
+  ${o.quotePrice?`<br>سعر الطلبات من المحل: <b>${fmt(o.quotePrice)} جنيه</b> (${o.quoteStatus==='approved'?'وافقت عليه':o.quoteStatus==='rejected'?'رفضته':'بانتظار موافقتك'})`:''}
+  ${o.rejectReason&&o.status==='rejected'?'<br>سبب الرفض: '+esc(o.rejectReason):''}
+  ${o.customerPhone?`<br>رقم العميل: <a href="tel:${o.customerPhone}">${o.customerPhone}</a> · <a href="https://wa.me/249${o.customerPhone.slice(1)}" target="_blank">واتساب</a>`:''}
+  ${o.captainName?`<br>الكابتن: ${esc(o.captainName)}${o.captainPhone?` · <a href="tel:${o.captainPhone}">${o.captainPhone}</a>`:''}`:''}
+  </p>${extra}</div>`;
+}
+function installBtn(){
+  if(matchMedia('(display-mode: standalone)').matches) return '';
+  return `<button class="btn" id="installBtn">⬇ ثبّت التطبيق على هاتفك</button><div class="card hide" id="installHelp">
+  <p>اضغط الثلاث نقاط ⋮ أعلى المتصفح، ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</p></div>`;
+}
+let deferredInstall=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
+function wireInstall(){
+  const b=$('#installBtn'); if(!b) return;
+  b.onclick=async()=>{ if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null}
+    else $('#installHelp').classList.toggle('hide'); };
+}
+function header(){
+  const open=info&&info.open;
+  return `${installBtn()}<h1>وصّلها</h1><p class="sub">توصيل طلبات داخل بورتسودان</p>
+  <span class="pill">${open?'مفتوح الآن — لحد 9 ليلًا':'مغلق الآن — من 8 صباحًا إلى 9 ليلًا'} 🕘</span>`;
+}
+function showErr(el,msg){el.textContent=msg;el.style.display='block'}
+function fileToDataUrl(input,previewEl){
+  return new Promise(resolve=>{
+    const f=input.files[0]; if(!f) return resolve(null);
+    const img=new Image(), url=URL.createObjectURL(f);
+    img.onload=()=>{
+      const scale=Math.min(1,1200/Math.max(img.width,img.height));
+      const c=document.createElement('canvas');c.width=img.width*scale;c.height=img.height*scale;
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      const d=c.toDataURL('image/jpeg',0.82);
+      if(previewEl) previewEl.innerHTML=`<img src="${d}">`;
+      URL.revokeObjectURL(url); resolve(d);
+    };
+    img.onerror=()=>resolve(null); img.src=url;
+  });
+}
+
+// ---------- الدخول ----------
+function renderAuth(){
+  $('#nav').classList.add('hide');
+  $('#app').innerHTML=`${header()}
+  ${lockedRole?`<h2 style="text-align:center">${authRole==='captain'?'🏍 دخول الكباتن':'📦 دخول العملاء'}</h2>`:`<div class="tabs">
+    <button class="tab ${authRole==='customer'?'on':''}" data-r="customer">📦 أنا عميل</button>
+    <button class="tab ${authRole==='captain'?'on':''}" data-r="captain">🏍 أنا كابتن</button></div>`}
+  <div class="seg">
+    <button class="${authMode==='login'?'on':''}" data-m="login">تسجيل الدخول</button>
+    <button class="${authMode==='register'?'on':''}" data-m="register">حساب جديد</button></div>
+  <div class="card">
+    ${authRole==='captain'&&authMode==='register'?'<label>الاسم</label><input id="name" placeholder="اسمك">':''}
+    <label>رقم الهاتف</label><input id="phone" inputmode="tel" placeholder="09xxxxxxxx">
+    <label>الرقم السري</label><input id="pin" type="password" inputmode="numeric" placeholder="••••••">
+    ${authRole==='captain'&&authMode==='register'?`
+      <label>رقم لوحة الموتر</label><input id="plate" placeholder="رقم اللوحة">
+      <label>استيكر الموتر *</label>
+      <label class="filebox" id="licBox">📷 اضغط لرفع صورة استيكر الموتر<input type="file" id="license" accept="image/*" class="hide"></label>`:''}
+    ${authRole==='customer'?'<p class="muted">برقم هاتفك ورقمك السري فقط — بدون اسم.</p>':''}
+    ${authRole==='captain'&&authMode==='register'?'<p class="muted">حسابك بيتراجع من الإدارة، وبعد الاعتماد تشحن رصيدك عبر بنكك وتبدأ تستقبل طلبات.</p>':''}
+    <div class="err" id="err"></div>
+    <button class="btn" id="go">${authMode==='login'?'دخول':'إنشاء الحساب'}</button>
+  </div>
+  <p class="muted" style="text-align:center">واتساب العمل: ${esc(info?info.whatsapp:'')}</p>`;
+  wireInstall();
+  document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+    authRole=t.dataset.r; role=authRole;
+    token=localStorage.getItem('w_token_'+role)||'';
+    if(token) enterApp(); else renderAuth();
+  });
+  document.querySelectorAll('.seg button').forEach(t=>t.onclick=()=>{authMode=t.dataset.m;renderAuth()});
+  let licenseData=null;
+  const lic=$('#license');
+  if(lic) lic.onchange=async()=>{licenseData=await fileToDataUrl(lic,$('#licBox'))};
+  $('#go').onclick=async()=>{
+    const err=$('#err'); err.style.display='none';
+    const phone=$('#phone').value, pin=$('#pin').value;
+    const register=authMode==='register';
+    const body={role:authRole,phone,pin};
+    if($('#name')) body.name=$('#name').value;
+    if($('#plate')) body.plate=$('#plate').value;
+    if(register&&authRole==='captain'){
+      if(!licenseData){showErr(err,'ارفع صورة استيكر الموتر أولًا');return}
+      body.license=licenseData;
+    }
+    const d=await api(register?'/api/register':'/api/login',{method:'POST',body});
+    if(!d.ok){
+      if(!register&&/ما مسجل/.test(d.error)){authMode='register';renderAuth();
+        $('#phone').value=phone;$('#pin').value=pin;
+        showErr($('#err'),'الرقم ده ما مسجل، أكمل إنشاء الحساب بضغطة واحدة');return}
+      showErr(err,d.error);return;
+    }
+    token=d.token;role=d.role;authRole=d.role;
+    localStorage.setItem('w_token_'+role,token);
+    localStorage.setItem('w_last_role',role);
+    await enterApp();
+  };
+}
+async function logout(){
+  // خروج صريح: ألغِ الجلسة على الخادم أولًا ثم امسحها من الهاتف
+  if(token) await api('/api/logout',{method:'POST',body:{}});
+  clearSession();
+  renderAuth();
+}
+
+// ---------- هيكل التطبيق ----------
+let retryTimer=null;
+async function enterApp(){
+  const d=await api('/api/me');
+  if(!d.ok){
+    if(d._status===401){renderAuth();return} // الجلسة انتهت فعلًا
+    // خطأ مؤقت (الخادم نايم/بيصحى أو الشبكة): الجلسة محفوظة، أعد المحاولة
+    $('#nav').classList.add('hide');
+    $('#app').innerHTML=`${header()}<div class="card" style="text-align:center">
+      <p>⏳ الخادم بيصحى أو الاتصال ضعيف…<br>جلستك محفوظة، ما حتحتاج تسجل دخول من جديد.</p>
+      <button class="btn" id="retry">إعادة المحاولة</button></div>`;
+    wireInstall();
+    $('#retry').onclick=()=>enterApp();
+    clearTimeout(retryTimer); retryTimer=setTimeout(()=>{if(token)enterApp()},5000);
+    return;
+  }
+  clearTimeout(retryTimer);
+  me=d; view=role==='captain'?'profile':'home'; firstPoll=true; seenOrders=new Set();
+  renderNav(); render();
+  clearInterval(pollTimer); pollTimer=setInterval(poll,5000); poll();
+}
+function renderNav(){
+  const nav=$('#nav');
+  const items=role==='customer'?[['home','الرئيسية'],['orders','طلباتي'],['account','حسابي']]
+    :[['profile','ملفك الشخصي'],['previous','طلبات السابقة'],['now','طلبات الآن']];
+  nav.innerHTML=items.map(([v,t])=>`<button data-v="${v}" class="${view===v?'on':''}">${t}${v==='now'||v==='home'?' <span class="badge hide" id="navBadge"></span>':''}</button>`).join('');
+  nav.classList.remove('hide');
+  nav.querySelectorAll('button').forEach(b=>b.onclick=()=>{view=b.dataset.v;renderNav();render()});
+}
+async function poll(){
+  if(!token) return;
+  const d=await api('/api/notifications');
+  if(d.ok){
+    const b=$('#navBadge');
+    if(b){b.textContent=d.unread;b.classList.toggle('hide',!d.unread)}
+    if(navigator.setAppBadge){d.unread?navigator.setAppBadge(d.unread).catch(()=>{}):navigator.clearAppBadge&&navigator.clearAppBadge().catch(()=>{})}
+    if(!firstPoll&&d.unread>0){try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}
+  }
+  if(role==='captain'&&me&&me.user.status==='approved'&&me.user.balance>0){
+    const a=await api('/api/captain/available');
+    if(a.ok) for(const o of a.orders){
+      if(!seenOrders.has(o.id)){
+        seenOrders.add(o.id);
+        if(!firstPoll) showOrderPopup(o);
+      }
+    }
+  }
+  firstPoll=false;
+}
+function newOrderCard(o,acceptAttr,declineAttr){
+  return `<div class="neworder"><div class="qmark">؟</div>
+  <h2>يوجد طلب جديد</h2>
+  <p class="route">من ${esc(o.fromText)} الى ${esc(o.neighborhood||o.locationText)}</p>
+  <p class="fee">سعر التوصيل ${fmt(o.fee)}</p>
+  <div class="acts"><button class="btn" ${acceptAttr}>قبول</button>
+  <button class="btn decline" ${declineAttr}>رفض</button></div></div>`;
+}
+function showOrderPopup(o){
+  const pc=$('#popupCard'); pc.className=''; pc.style.maxWidth='440px'; pc.style.width='100%';
+  pc.innerHTML=newOrderCard(o,'id="popAccept"','id="popDecline"');
+  $('#popup').style.display='flex';
+  try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+  $('#popAccept').onclick=async()=>{const d=await api(`/api/captain/orders/${o.id}/accept`,{method:'POST',body:{}});
+    $('#popup').style.display='none'; if(!d.ok) alert(d.error); view='now';renderNav();render();};
+  $('#popDecline').onclick=async()=>{await api(`/api/captain/orders/${o.id}/decline`,{method:'POST',body:{}});
+    $('#popup').style.display='none'; if(view==='now')render();};
+}
+
+// ---------- العميل ----------
+async function renderCustomer(){
+  if(view==='home'){
+    $('#app').innerHTML=`${header()}
+    <button class="btn" id="orderNow" style="font-size:22px;padding:22px">اطلب الآن</button>
+    <div id="orderForm" class="hide"><div class="card">
+      <label>من وين نجيب طلبك؟</label>
+      <input id="fromText" placeholder="اكتب محلي براي">
+      <label>أو اختار من الأماكن الموجودة</label>
+      <select id="fromPlace"><option value="">اختار المحل أو المكان</option>${(info.shopSuggestions||[]).map(s=>`<option value="${esc(s.name)}">${esc(s.name)} — ${esc(s.category)}</option>`).join('')}</select>
+      <label>اكتب طلباتك</label><textarea id="items" rows="3" placeholder="اكتب كل طلباتك هنا"></textarea>
+      <label>مكان استلام طلبك</label>
+      <input id="hoodSearch" placeholder="اكتب اسم حيك، مثال: ترانسيت" autocomplete="off">
+      <div id="hoodResults"></div>
+      <p class="muted" id="priceHint">اكتب اسم حيك ويظهر ليك خياره وسعر توصيله من السوق بالرينج، والسعر النهائي داخل الرينج تأكده الإدارة عند مراجعة طلبك. لو طلبك من حي لحي، الإدارة تحدد سعره.</p>
+      <div id="squareWrap"><label>مربع كم؟ (اختياري)</label><input id="square" placeholder="مثال: 5"></div>
+      <div id="locWrap" class="hide"><label>اكتب محلك بالكامل</label><input id="locationText" placeholder="الحي والمربع وأقرب علامة"></div>
+      <p class="muted">طلبك بيمر على الإدارة أولًا لتأكيد سعر التوصيل، وبعدها ينزل للكباتن. الكابتن بيتواصل معك بسعر الطلبات من المحل، وما بيشتري إلا بعد موافقتك داخل التطبيق.</p>
+      <div class="err" id="err"></div><div class="ok" id="ok"></div>
+      <button class="btn" id="send">إرسال الطلب</button>
+    </div></div>`;
+    wireInstall();
+    $('#orderNow').onclick=()=>$('#orderForm').classList.toggle('hide');
+    // مكانان من البداية ويُستخدم واحد منهما: الكتابة الحرة أو الاختيار من القائمة
+    $('#fromText').oninput=e=>{if(e.target.value.trim())$('#fromPlace').value=''};
+    $('#fromPlace').onchange=e=>{if(e.target.value)$('#fromText').value=''};
+    // بحث الحي بالكتابة: يكتب العميل اسم حيه فيظهر خياره وسعر توصيله من السوق جنبه
+    let chosenHood='';
+    const norm=s=>String(s||'').replace(/[ً-ٰٟ]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').trim();
+    const hoodOptions=[...(info.priceRanges||[]).map(r=>({name:r.name,min:r.min,max:r.max})),
+      ...info.neighborhoods.filter(n=>!(info.priceRanges||[]).some(r=>r.name===n)).map(n=>({name:n}))];
+    const renderHoods=()=>{
+      const q=norm($('#hoodSearch').value);
+      const list=q?hoodOptions.filter(o=>norm(o.name).includes(q)):hoodOptions;
+      $('#hoodResults').innerHTML=list.map(o=>`<button type="button" class="btn ghost" style="text-align:right" data-hood="${esc(o.name)}">${esc(o.name)}${o.min!=null?` <span class="green">— من السوق ${o.min} إلى ${o.max} ألف</span>`:''}</button>`).join('')
+        +`<button type="button" class="btn ghost" style="text-align:right" data-hood="__mine">اكتب محلي براي</button>`;
+      document.querySelectorAll('[data-hood]').forEach(b=>b.onclick=()=>{
+        chosenHood=b.dataset.hood;
+        const mine=chosenHood==='__mine';
+        $('#locWrap').classList.toggle('hide',!mine);$('#squareWrap').classList.toggle('hide',mine);
+        const r=(info.priceRanges||[]).find(x=>x.name===chosenHood);
+        $('#hoodSearch').value=mine?'':chosenHood;
+        $('#priceHint').textContent=r?`سعر التوصيل من السوق إلى ${r.name}: من ${r.min} إلى ${r.max} ألف، والسعر النهائي داخل الرينج تأكده الإدارة عند مراجعة طلبك.`
+          :'أسعار التوصيل من السوق إلى حيك بالرينج، والسعر النهائي داخل الرينج تأكده الإدارة عند مراجعة طلبك. لو طلبك من حي لحي، الإدارة تحدد سعره.';
+        if(!mine)$('#hoodResults').innerHTML='';
+      });
+    };
+    $('#hoodSearch').oninput=()=>{chosenHood='';renderHoods()};
+    $('#hoodSearch').onfocus=renderHoods;
+    $('#send').onclick=async()=>{
+      const typed=$('#hoodSearch').value.trim();
+      const exact=hoodOptions.find(o=>norm(o.name)===norm(typed));
+      const hood=chosenHood||(exact?exact.name:'');
+      const mine=hood==='__mine'||(!hood&&!!typed);
+      const fromText=$('#fromText').value.trim()||$('#fromPlace').value;
+      if(!fromText) return showErr($('#err'),'اكتب محلك براي، أو اختار من الأماكن الموجودة');
+      if(!hood&&!typed) return showErr($('#err'),'اكتب اسم حيك واختار خياره، أو اكتب محلك براي');
+      const d=await api('/api/orders',{method:'POST',body:{fromText,items:$('#items').value,
+        neighborhood:mine?'':hood,square:mine?'':$('#square').value,
+        locationText:mine?($('#locationText').value.trim()||typed):''}});
+      if(!d.ok) return showErr($('#err'),d.error);
+      const ok=$('#ok');ok.textContent='وصل طلبك للإدارة، بنأكد ليك سعر التوصيل وننزّله للكباتن. تابع من «طلباتي».';ok.style.display='block';
+      $('#items').value='';
+    };
+  } else if(view==='orders'){
+    const d=await api('/api/my/orders');
+    $('#app').innerHTML=`<h1>طلباتي</h1>`+(d.orders&&d.orders.length?d.orders.map(o=>orderCard(o,
+      (o.quoteStatus==='pending'?`<p class="muted" style="font-size:13px;margin:6px 0">⚠️ بعد ما الكابتن يتصل عليك وتؤكد الطلب، لا رجعة في الطلب إلا لمشكلة حقيقية</p><button class="btn small" data-approve="${o.id}">موافق على السعر</button><button class="btn small danger" data-reject="${o.id}">رافض</button>`:'')+
+      (['review','available','accepted'].includes(o.status)&&o.quoteStatus!=='approved'?`<button class="btn small ghost" data-cancel="${o.id}">إلغاء الطلب</button>`:'')
+    )).join(''):'<div class="card">لا يوجد طلبات</div>');
+    document.querySelectorAll('[data-approve]').forEach(b=>b.onclick=async()=>{await api(`/api/orders/${b.dataset.approve}/approve-quote`,{method:'POST',body:{approve:true}});render()});
+    document.querySelectorAll('[data-reject]').forEach(b=>b.onclick=async()=>{await api(`/api/orders/${b.dataset.reject}/approve-quote`,{method:'POST',body:{approve:false}});render()});
+    document.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=async()=>{if(confirm('تلغي الطلب؟')){const d=await api(`/api/orders/${b.dataset.cancel}/cancel`,{method:'POST',body:{}});if(!d.ok)alert(d.error);render()}});
+  } else {
+    $('#app').innerHTML=`<h1>حسابي</h1><div class="card"><p>رقم الهاتف: ${esc(me.user.phone)}</p>
+    <p class="muted">واتساب العمل: ${esc(info.whatsapp)}</p></div>
+    <button class="btn ghost" id="out">تسجيل الخروج</button>
+    <button class="btn danger" id="del">حذف حسابي</button>`;
+    $('#out').onclick=()=>logout();
+    $('#del').onclick=async()=>{if(confirm('تحذف حسابك نهائيًا؟')){await api('/api/account/delete',{method:'POST',body:{}});logout()}};
+  }
+}
+
+// ---------- الكابتن ----------
+// رسالة انتظار مؤقتة لبداية التطبيق فقط؛ الخادم يخفيها تلقائيًا
+// بمجرد دخول أول عميلين أو بدء الطلبات (launchWaiting)
+const WAITING_MSG='شكرًا لانضمامك ككابتن في وصّلها. التطبيق في بدايته ولسه ما دخلوه عملاء، أول ما يدخلوا العملاء وتبدأ الطلبات حنناديك بإشعار وتبدأ الشغل طوالي. ما محتاج تشحن رصيد هسي، الشحن بعد ما تبدأ الطلبات.';
+const waitingCard=()=>`<div class="card" style="border-color:var(--green)"><p style="font-size:17px;line-height:1.8;margin:0">🏍 ${WAITING_MSG}</p></div>`;
+async function renderCaptain(){
+  const u=me.user;
+  const launchWaiting=!!(me.settings&&me.settings.launchWaiting);
+  if(view==='profile'){
+    const w=await api('/api/captain/wallet');
+    $('#app').innerHTML=`${installBtn()}
+    <div class="card" style="text-align:center">
+      <div style="font-size:54px">🏍</div><div class="big">${esc(u.name)}</div>
+      <p class="muted">بورتسودان · لوحة ${esc(u.plate)} · ${statusAr(u.status)}</p>
+      <p>الرصيد الحالي</p><div class="big green">${fmt(u.balance)} جنيه</div>
+      ${u.status!=='approved'?'<p class="red">حسابك بانتظار اعتماد الإدارة</p>':u.balance<=0&&!launchWaiting?'<p class="red">رصيدك انتهى، اشحن من جديد عشان تقبل طلبات</p>':''}
+    </div>
+    ${(u.status!=='approved'||u.balance<=0)&&launchWaiting?waitingCard():''}
+    <button class="btn ghost" id="myOrders">طلباتي</button>
+    <button class="btn ghost" id="accounts">الحسابات</button>
+    <button class="btn ghost" id="editProfile">تعديل ملفي</button>
+    <button class="btn" id="topupBtn">تعبئة الرصيد</button>
+    <div id="panel"></div>
+    <button class="btn ghost" id="out">تسجيل الخروج</button>
+    <button class="btn danger" id="del">حذف حسابي</button>`;
+    wireInstall();
+    $('#myOrders').onclick=()=>{view='previous';renderNav();render()};
+    $('#out').onclick=()=>logout();
+    $('#del').onclick=async()=>{if(confirm('تحذف حسابك نهائيًا؟')){await api('/api/account/delete',{method:'POST',body:{}});logout()}};
+    $('#accounts').onclick=()=>{
+      $('#panel').innerHTML=`<div class="card"><h3>الحسابات</h3>
+      ${w.tx&&w.tx.length?w.tx.map(t=>`<div class="row"><span>${t.type==='topup'?'شحن رصيد':'عمولة طلب رقم '+t.orderId}</span><b class="${t.amount>0?'green':'red'}">${t.amount>0?'+':''}${fmt(t.amount)}</b></div><p class="muted">الباقي: ${fmt(t.balanceAfter)} جنيه</p>`).join(''):'<p class="muted">لا توجد حركات بعد</p>'}
+      ${w.topups&&w.topups.length?'<h4>طلبات الشحن</h4>'+w.topups.map(t=>`<div class="row"><span>${fmt(t.amount)} جنيه</span><span>${statusAr(t.status)}</span></div>`).join(''):''}
+      </div>`;
+    };
+    $('#editProfile').onclick=()=>{
+      $('#panel').innerHTML=`<div class="card"><label>الاسم</label><input id="pName" value="${esc(u.name)}">
+      <label>رقم لوحة الموتر</label><input id="pPlate" value="${esc(u.plate)}">
+      <button class="btn" id="saveP">حفظ</button></div>`;
+      $('#saveP').onclick=async()=>{const d=await api('/api/captain/profile',{method:'POST',body:{name:$('#pName').value,plate:$('#pPlate').value}});
+        if(d.ok){me.user=d.user;render()}};
+    };
+    $('#topupBtn').onclick=()=>{
+      const s=me.settings||{};
+      $('#panel').innerHTML=`<div class="card"><h3>تعبئة الرصيد</h3>
+      <p>حوّل عبر بنكك إلى: <b>${esc(s.bankakNumber||'—')}</b>${s.bankakName?' باسم '+esc(s.bankakName):''}</p>
+      <p class="muted">الحد الأدنى للشحن ${fmt(s.minTopup)} جنيه. العمولة تُخصم عند التسليم.</p>
+      <label>مبلغ الشحن</label><input id="tAmount" inputmode="numeric" placeholder="مثال: 20000">
+      <label>صورة إشعار بنكك</label>
+      <label class="filebox" id="recBox">📷 اضغط لرفع صورة الإشعار<input type="file" id="receipt" accept="image/*" class="hide"></label>
+      <div class="err" id="err"></div><div class="ok" id="ok"></div>
+      <button class="btn" id="sendTopup">إرسال طلب الشحن</button></div>`;
+      let rec=null;
+      $('#receipt').onchange=async e=>{rec=await fileToDataUrl(e.target,$('#recBox'))};
+      $('#sendTopup').onclick=async()=>{
+        if(!rec) return showErr($('#err'),'ارفع صورة إشعار بنكك أولًا');
+        const d=await api('/api/captain/topup',{method:'POST',body:{amount:Number($('#tAmount').value),receipt:rec}});
+        if(!d.ok) return showErr($('#err'),d.error);
+        const ok=$('#ok');ok.textContent='وصل طلب الشحن للإدارة، بينزل رصيدك بعد الاعتماد.';ok.style.display='block';
+      };
+    };
+  } else if(view==='previous'){
+    const d=await api('/api/my/orders');
+    const prev=(d.orders||[]).filter(o=>['delivered','cancelled','rejected'].includes(o.status));
+    $('#app').innerHTML=`<h1>طلبات السابقة</h1>`+(prev.length?prev.map(o=>orderCard(o,
+      o.status==='delivered'?`<p>العمولة المخصومة: <span class="red">${fmt(o.commission)} جنيه</span></p>`:'' )).join('')
+      :'<div class="card">لا يوجد طلبات سابقة</div>');
+  } else {
+    const [a,mine]=await Promise.all([api('/api/captain/available'),api('/api/my/orders')]);
+    const active=(mine.orders||[]).filter(o=>o.status==='accepted');
+    let html=`<h1>الطلبات الحالية</h1>`;
+    if(a.blocked==='pending') html+=launchWaiting?waitingCard():'<div class="card">حسابك بانتظار اعتماد الإدارة.</div>';
+    else if(a.blocked==='balance') html+=launchWaiting?waitingCard():'<div class="card"><span class="red">رصيدك انتهى</span>، اشحن من «ملفك الشخصي» عشان تقبل طلبات.</div>';
+    html+=active.map(o=>orderCard(o,`
+      <p class="muted" style="font-size:13px;margin:6px 0 0">⏱ عليك إيصال هذا الطلب في مدة لا تزيد عن 60 دقيقة<br>📞 اتصل بالعميل أول ما تستلم الطلب لتأكيد الطلب، وبعدها اتحرك</p>
+      ${o.quoteStatus!=='approved'?`<label>سعر الطلبات من المحل</label><input id="q-${o.id}" inputmode="numeric" placeholder="السعر بالجنيه">
+      <button class="btn small" data-quote="${o.id}">إرسال السعر للعميل</button>`:''}
+      <button class="btn" data-deliver="${o.id}">تم التسليم</button>`)).join('');
+    html+=(a.orders&&a.orders.length)?a.orders.map(o=>newOrderCard(o,
+      `data-accept="${o.id}"`,`data-decline="${o.id}"`)).join('')
+      :(active.length?'':'<div class="card">لا يوجد طلبات</div>');
+    $('#app').innerHTML=html;
+    document.querySelectorAll('[data-accept]').forEach(b=>b.onclick=async()=>{const d=await api(`/api/captain/orders/${b.dataset.accept}/accept`,{method:'POST',body:{}});if(!d.ok)alert(d.error);render()});
+    document.querySelectorAll('[data-decline]').forEach(b=>b.onclick=async()=>{await api(`/api/captain/orders/${b.dataset.decline}/decline`,{method:'POST',body:{}});render()});
+    document.querySelectorAll('[data-quote]').forEach(b=>b.onclick=async()=>{const d=await api(`/api/captain/orders/${b.dataset.quote}/quote`,{method:'POST',body:{price:Number($('#q-'+b.dataset.quote).value)}});if(!d.ok)alert(d.error);render()});
+    document.querySelectorAll('[data-deliver]').forEach(b=>b.onclick=async()=>{
+      const d=await api(`/api/captain/orders/${b.dataset.deliver}/deliver`,{method:'POST',body:{}});
+      if(!d.ok) return alert(d.error);
+      me.user.balance=d.balance;
+      alert(`تم التسليم. اتخصمت العمولة ${fmt(d.commission)} جنيه، رصيدك الباقي ${fmt(d.balance)} جنيه.`);
+      render();});
+  }
+}
+
+async function render(){
+  if(!me) return renderAuth();
+  if(role==='customer') return renderCustomer();
+  if(role==='captain'){
+    const d=await api('/api/me'); if(d.ok) me=d;
+    return renderCaptain();
+  }
+  logout();
+}
+(async()=>{
+  info=await api('/api/public/info').catch(()=>null);
+  if(token) await enterApp(); else renderAuth();
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(()=>{});
+})();
+</script>
 </body>
 </html>

@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3d2e">
+<meta name="robots" content="noindex,nofollow">
+<title>وصّلها — الإدارة</title>
+<link rel="icon" href="/icon-v2-192.png">
+<link rel="manifest" href="__ADMIN_MANIFEST__">
+<style>
+:root{--bg:#0a1512;--card:#12241e;--card2:#173028;--green:#1db954;--green2:#17a34a;--text:#eef6f1;--muted:#9db8ab;--red:#ff5252;--line:#224237}
+*{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+body{margin:0;background:var(--bg);color:var(--text);padding-bottom:84px}
+.wrap{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:34px;margin:6px 0 2px;color:var(--green);text-align:center}
+.sub{text-align:center;color:var(--muted);margin:0 0 10px}
+.pill{display:block;width:fit-content;margin:0 auto 14px;background:var(--card2);border:1px solid var(--line);padding:6px 14px;border-radius:99px;color:var(--muted);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font-size:17px;font-weight:700;background:var(--green);color:#04240f;cursor:pointer;margin:10px 0}
+.btn:active{background:var(--green2)}
+.btn.ghost{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+.btn.danger{background:#3a1414;color:#ff8a8a;border:1px solid #5c2020}
+.btn.small{width:auto;display:inline-block;padding:9px 16px;font-size:15px;margin:4px}
+input,select,textarea{width:100%;background:#0d1d17;border:1px solid var(--line);border-radius:12px;color:var(--text);padding:13px;font-size:16px;margin:6px 0 12px}
+label{color:var(--muted);font-size:14px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.tab{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 8px;text-align:center;font-size:18px;font-weight:700;cursor:pointer;color:var(--text)}
+.tab.on{background:var(--green);color:#04240f}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:14px;padding:4px;margin:10px 0}
+.seg button{border:0;background:transparent;color:var(--muted);padding:12px;border-radius:11px;font-size:16px;font-weight:700;cursor:pointer}
+.seg button.on{background:var(--green);color:#04240f}
+.err{background:#3a1414;color:#ff9c9c;border-radius:12px;padding:12px;margin:10px 0;display:none}
+.ok{background:#0f3520;color:#8fe6ae;border-radius:12px;padding:12px;margin:10px 0;display:none}
+.muted{color:var(--muted)} .red{color:var(--red);font-weight:800} .green{color:var(--green);font-weight:800}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bottomnav{position:fixed;bottom:0;left:0;right:0;background:#0d1d17;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr 1fr;z-index:20}
+.bottomnav button{background:none;border:0;color:var(--muted);padding:12px 4px 16px;font-size:15px;font-weight:700;cursor:pointer}
+.bottomnav button.on{color:var(--green)}
+.badge{background:var(--red);color:#fff;border-radius:99px;padding:1px 8px;font-size:12px;vertical-align:top}
+.filebox{display:block;border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--muted);cursor:pointer;margin:6px 0 12px}
+.filebox img{max-width:100%;max-height:180px;border-radius:10px}
+.popup{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:50;padding:18px}
+.popup .card{max-width:440px;width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:99px;padding:8px 14px;cursor:pointer;font-size:15px}
+.chip.on{background:var(--green);color:#04240f;font-weight:800}
+.big{font-size:22px;font-weight:800}
+a{color:var(--green)}
+.hide{display:none!important}
+.toast{position:fixed;top:14px;right:14px;left:14px;max-width:532px;margin:0 auto;background:var(--green);color:#04240f;border-radius:16px;padding:16px;font-size:17px;font-weight:800;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.45);cursor:pointer;display:none}
+.milestone{background:#0f3520;border:1px solid var(--green);border-radius:12px;padding:12px;margin:8px 0;font-weight:800;color:#8fe6ae}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<div class="wrap" id="app"></div>
+<nav class="bottomnav hide" id="nav"></nav>
+<div class="popup" id="popup"><div class="card" id="popupCard"></div></div>
+
+<script>
+const $=s=>document.querySelector(s);
+let token=localStorage.getItem('w_token_admin')||'', role='admin';
+let info=null, me=null, view='home', pollTimer=null, firstPoll=true;
+const authRole='admin';
+
+async function api(path,opts={}){
+  let r;
+  try{
+    r=await fetch(path,{method:opts.method||'GET',headers:{'Content-Type':'application/json','X-Wassilha-Gate':location.pathname.slice(1),...(token?{Authorization:'Bearer '+token}:{})},body:opts.body?JSON.stringify(opts.body):undefined});
+  }catch(e){
+    // انقطاع شبكة أو الخادم نايم وبيصحى: ليست نهاية جلسة، لا نمسح التوكن
+    return {ok:false,_status:0,error:'الاتصال مقطوع أو الخادم بيصحى، جرّب تاني بعد ثواني'};
+  }
+  const d=await r.json().catch(()=>({ok:false,error:'حدث خطأ، جرّب تاني'}));
+  d._status=r.status;
+  // لا تُمسح الجلسة إلا عند رفض مؤكد من الخادم (401)، لا عند أخطاء مؤقتة
+  if(r.status===401&&token&&path!=='/api/login'&&path!=='/api/logout'){
+    const wasIn=!!me; clearSession(); if(wasIn) renderAuth();
+  }
+  return d;
+}
+function clearSession(){
+  token='';me=null;localStorage.removeItem('w_token_admin');
+  clearInterval(pollTimer);
+}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString('en-US');
+function statusAr(s){return{review:'بانتظار مراجعة الإدارة',available:'بانتظار كابتن',accepted:'الكابتن في الطريق',delivered:'تم التسليم',rejected:'اترفض',cancelled:'ملغي',pending:'بانتظار الاعتماد',approved:'معتمد'}[s]||s}
+function orderCard(o,extra=''){
+  return `<div class="card"><div class="row"><b>طلب رقم ${o.id}</b><span class="green">${statusAr(o.status)}</span></div>
+  <p>من: ${esc(o.fromText)}<br>إلى: ${esc(o.neighborhood||o.locationText)}${o.square?' — مربع '+esc(o.square):''}${o.locationText&&o.neighborhood?'<br>'+esc(o.locationText):''}
+  ${o.placeNote?'<br>ملحوظة الإدارة: '+esc(o.placeNote):''}
+  <br>طلباتك: ${esc(o.items)}
+  ${o.fee?`<br>سعر التوصيل: <span class="red">${fmt(o.fee)} جنيه</span>`:''}
+  ${o.quotePrice?`<br>سعر الطلبات من المحل: <b>${fmt(o.quotePrice)} جنيه</b> (${o.quoteStatus==='approved'?'وافقت عليه':o.quoteStatus==='rejected'?'رفضته':'بانتظار موافقتك'})`:''}
+  ${o.rejectReason&&o.status==='rejected'?'<br>سبب الرفض: '+esc(o.rejectReason):''}
+  ${o.customerPhone?`<br>رقم العميل: <a href="tel:${o.customerPhone}">${o.customerPhone}</a> · <a href="https://wa.me/249${o.customerPhone.slice(1)}" target="_blank">واتساب</a>`:''}
+  ${o.ownerDeliver?`<br>🏍 توصيل المالك بنفسه: ${esc(o.captainName||'المالك')}`
+    :o.captainName?`<br>الكابتن: ${esc(o.captainName)}${o.captainPhone?` · <a href="tel:${o.captainPhone}">${o.captainPhone}</a>`:''}`:''}
+  </p>${extra}</div>`;
+}
+function header(){
+  return `<h1>وصّلها</h1><p class="sub">صفحة الإدارة الخاصة</p>`;
+}
+function showErr(el,msg){el.textContent=msg;el.style.display='block'}
+function fileToDataUrl(input,previewEl){
+  return new Promise(resolve=>{
+    const f=input.files[0]; if(!f) return resolve(null);
+    const img=new Image(), url=URL.createObjectURL(f);
+    img.onload=()=>{
+      const scale=Math.min(1,1200/Math.max(img.width,img.height));
+      const c=document.createElement('canvas');c.width=img.width*scale;c.height=img.height*scale;
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      const d=c.toDataURL('image/jpeg',0.82);
+      if(previewEl) previewEl.innerHTML=`<img src="${d}">`;
+      URL.revokeObjectURL(url); resolve(d);
+    };
+    img.onerror=()=>resolve(null); img.src=url;
+  });
+}
+
+// تثبيت أيقونة إدارة مستقلة على الشاشة الرئيسية تفتح هذه الصفحة السرية دائمًا
+let deferredInstall=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
+function installAdminBtn(){
+  if(matchMedia('(display-mode: standalone)').matches) return '';
+  return `<button class="btn ghost" id="installAdmin">⬇ ثبّت صفحة الإدارة على هاتفك</button>
+  <div class="card hide" id="installAdminHelp"><p>اضغط الثلاث نقاط ⋮ أعلى المتصفح، ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». حتظهر أيقونة «إدارة وصّلها» تفتح صفحة الإدارة مباشرة.</p></div>`;
+}
+function wireInstallAdmin(){
+  const b=$('#installAdmin'); if(!b) return;
+  b.onclick=async()=>{ if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null}
+    else $('#installAdminHelp').classList.toggle('hide'); };
+}
+
+// ---------- دخول الإدارة ----------
+function renderAuth(){
+  $('#nav').classList.add('hide');
+  const first=info&&!info.adminExists;
+  $('#app').innerHTML=`${header()}
+  <h2 style="text-align:center">${first?'إنشاء حساب المدير':'دخول الإدارة'}</h2>
+  <div class="card">
+    ${first?'<label>اسم المدير (مستعار)</label><input id="name" placeholder="مثال: كابتن لوتس">':''}
+    <label>رقم الهاتف</label><input id="phone" inputmode="tel" placeholder="09xxxxxxxx">
+    <label>الرقم السري</label><input id="pin" type="password" inputmode="numeric" placeholder="••••••">
+    <div class="err" id="err"></div>
+    <button class="btn" id="go">${first?'إنشاء حساب المدير':'دخول الإدارة'}</button>
+  </div>
+  ${installAdminBtn()}`;
+  wireInstallAdmin();
+  $('#go').onclick=async()=>{
+    const err=$('#err'); err.style.display='none';
+    const body={role:'admin',phone:$('#phone').value,pin:$('#pin').value};
+    if($('#name')) body.name=$('#name').value;
+    const d=await api(first?'/api/register':'/api/login',{method:'POST',body});
+    if(!d.ok){showErr(err,d.error);return}
+    token=d.token;role='admin';
+    localStorage.setItem('w_token_admin',token);
+    await enterApp();
+  };
+}
+async function logout(){
+  // خروج صريح: ألغِ الجلسة على الخادم أولًا ثم امسحها من الهاتف،
+  // وابقَ على نفس رابط الإدارة السري بعرض دخول الإدارة فقط
+  if(token) await api('/api/logout',{method:'POST',body:{}});
+  clearSession();
+  renderAuth();
+}
+
+// ---------- هيكل التطبيق ----------
+let retryTimer=null;
+async function enterApp(){
+  const d=await api('/api/me');
+  if(!d.ok){
+    if(d._status===401){renderAuth();return} // الجلسة انتهت فعلًا: دخول الإدارة فقط
+    // خطأ مؤقت (الخادم نايم/بيصحى أو الشبكة): الجلسة محفوظة، أعد المحاولة
+    $('#nav').classList.add('hide');
+    $('#app').innerHTML=`${header()}<div class="card" style="text-align:center">
+      <p>⏳ الخادم بيصحى أو الاتصال ضعيف…<br>جلستك محفوظة، ما حتحتاج تسجل دخول من جديد.</p>
+      <button class="btn" id="retry">إعادة المحاولة</button></div>`;
+    $('#retry').onclick=()=>enterApp();
+    clearTimeout(retryTimer); retryTimer=setTimeout(()=>{if(token)enterApp()},5000);
+    return;
+  }
+  clearTimeout(retryTimer);
+  me=d; view='home'; firstPoll=true; lastNotifId=0;
+  renderNav(); render();
+  clearInterval(pollTimer); pollTimer=setInterval(poll,5000); poll();
+}
+function renderNav(){
+  const nav=$('#nav');
+  const items=[['home','الإدارة'],['orders','الطلبات'],['account','الإعدادات']];
+  nav.innerHTML=items.map(([v,t])=>`<button data-v="${v}" class="${view===v?'on':''}">${t}${v==='now'||v==='home'?' <span class="badge hide" id="navBadge"></span>':''}</button>`).join('');
+  nav.classList.remove('hide');
+  nav.querySelectorAll('button').forEach(b=>b.onclick=()=>{view=b.dataset.v;renderNav();render()});
+}
+// تنبيه فوري عند وصول إشعار جديد: نافذة منبثقة + صوت + اهتزاز
+let lastNotifId=0, audioCtx=null, toastTimer=null;
+addEventListener('pointerdown',()=>{ // المتصفح يشترط لمسة أولى لتشغيل الصوت
+  try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended') audioCtx.resume();}catch(e){}
+},{passive:true});
+function beep(){
+  try{
+    if(!audioCtx) return;
+    const t=audioCtx.currentTime;
+    [880,1174].forEach((f,i)=>{
+      const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+      o.frequency.value=f; o.type='sine';
+      g.gain.setValueAtTime(0.18,t+i*0.18);
+      g.gain.exponentialRampToValueAtTime(0.001,t+i*0.18+0.3);
+      o.connect(g).connect(audioCtx.destination);
+      o.start(t+i*0.18); o.stop(t+i*0.18+0.32);
+    });
+  }catch(e){}
+}
+function showToast(text){
+  const el=$('#toast'); if(!el) return;
+  el.textContent='🔔 '+text; el.style.display='block';
+  el.onclick=()=>{el.style.display='none';view='home';adminTab='notifs';renderNav();render()};
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>{el.style.display='none'},8000);
+}
+async function poll(){
+  if(!token) return;
+  const d=await api('/api/notifications');
+  if(d.ok){
+    const b=$('#navBadge');
+    if(b){b.textContent=d.unread;b.classList.toggle('hide',!d.unread)}
+    if(navigator.setAppBadge){d.unread?navigator.setAppBadge(d.unread).catch(()=>{}):navigator.clearAppBadge&&navigator.clearAppBadge().catch(()=>{})}
+    const list=d.notifications||[];
+    const maxId=list.reduce((mx,n)=>Math.max(mx,n.id),0);
+    if(firstPoll){
+      const unread=list.filter(n=>!n.read);
+      if(unread.length) showToast(unread.length===1?unread[0].text:unread[0].text+` (+${unread.length-1} إشعارات جديدة)`);
+    } else {
+      const fresh=list.filter(n=>n.id>lastNotifId);
+      if(fresh.length){
+        showToast(fresh.length===1?fresh[0].text:fresh[0].text+` (+${fresh.length-1} إشعارات جديدة)`);
+        beep();
+        try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+      }
+    }
+    lastNotifId=Math.max(lastNotifId,maxId);
+  }
+  firstPoll=false;
+}
+// ---------- الإدارة ----------
+let adminHours=24, adminTab='captains';
+const levelAr=l=>({owner:'المالك',shift:'مدير — محدود بفترة الدوام',full:'مدير — صلاحيات كاملة',custom:'مدير — صلاحيات مخصصة'}[l]||l);
+const timeAr=ts=>ts?new Date(ts).toLocaleString('ar-EG',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'numeric'}):'—';
+const actionAr=a=>({login:'دخول (بداية دوام)',logout:'خروج (نهاية دوام)','approve-order':'اعتماد طلب','reject-order':'رفض طلب','owner-take-order':'المالك أخذ طلبًا ليوصّله بنفسه','owner-quote-order':'المالك أرسل سعر الطلبات للعميل','owner-deliver-order':'المالك سلّم طلبًا بنفسه','approve-captain':'اعتماد كابتن','reject-captain':'رفض كابتن','approve-topup':'اعتماد شحن','reject-topup':'رفض شحن',settings:'تعديل إعدادات','add-admin':'إضافة مدير','admin-access':'تعديل صلاحيات مدير','reset-pin':'تعيين رقم سري','delete-account':'حذف حساب',register:'تسجيل',lockout:'قفل محاولات'}[a]||a);
+async function renderAdmin(){
+  const myPerms=me.user.permissions||{};
+  if(view==='account'){
+    const [ov,admins]=await Promise.all([api('/api/admin/overview?hours=24'),api('/api/admin/admins')]);
+    const s=ov.settings||{};
+    let html=`<h1>الإعدادات والمديرون</h1>
+    <div class="card"><div class="row"><b>${esc(me.user.name||'')}</b><span class="green">${levelAr(me.user.accessLevel)}</span></div>
+    ${me.user.shiftStartedAt?`<p class="muted">دوامك بدأ ${timeAr(me.user.shiftStartedAt)} — تشوف طلبات وأرباح فترة دوامك بس</p>`:''}</div>`;
+    if(myPerms.settings) html+=`<div class="card">
+    <label>نسبة العمولة %</label><input id="sComm" type="number" value="${s.commissionPct}">
+    <label>الحد الأدنى لشحن الكابتن</label><input id="sMin" type="number" value="${s.minTopup}">
+    <label>سقف الدفع المقدم</label><input id="sAdv" type="number" value="${s.advanceCap}">
+    <label>رقم حساب بنكك للشحن</label><input id="sBankNum" value="${esc(s.bankakNumber||'')}">
+    <label>اسم صاحب حساب بنكك</label><input id="sBankName" value="${esc(s.bankakName||'')}">
+    <label>ساعة الفتح</label><input id="sOpen" type="number" value="${s.openHour}">
+    <label>ساعة الإغلاق (21 = 9 ليلًا)</label><input id="sClose" type="number" value="${s.closeHour}">
+    <div class="row"><span>إيقاف فوري لاستقبال الطلبات</span><input type="checkbox" id="sPaused" ${s.paused?'checked':''} style="width:auto"></div>
+    <div class="row"><span>قبول كباتن جدد</span><input type="checkbox" id="sCaps" ${s.captainsOpen?'checked':''} style="width:auto"></div>
+    <div class="ok" id="ok"></div><button class="btn" id="saveS">حفظ الإعدادات</button></div>`;
+    if(myPerms.manageAdmins){
+      const permBoxes=(a)=>{const pr=a.permissions||{};const box=(k,t,on)=>`<div class="row"><span>${t}</span><input type="checkbox" data-perm="${a.id}:${k}" ${on?'checked':''} style="width:auto"></div>`;
+        return box('dataScope','يشوف كل البيانات (مو بس دوامه)',pr.dataScope==='all')
+        +box('summary','ملخص الفترات والأرباح العامة',pr.summary)
+        +box('settings','تعديل الإعدادات',pr.settings)
+        +box('accountTools','استرجاع رمز / حذف حسابات',pr.accountTools)
+        +box('audit','سجل الحركات والدوامات',pr.audit)
+        +box('manageAdmins','إدارة المديرين وصلاحياتهم',pr.manageAdmins);};
+      html+=`<div class="card"><h3>المديرون وصلاحياتهم</h3>
+      ${(admins.admins||[]).map(a=>`<div class="card" style="background:var(--card2)">
+        <div class="row"><b>${esc(a.name)}</b><span class="muted">${esc(a.phone)}</span></div>
+        <p class="green">${levelAr(a.accessLevel)}</p>
+        ${a.accessLevel==='owner'||a.id===me.user.id?'':`
+        <div class="chips">
+          <button class="chip ${a.accessLevel==='shift'?'on':''}" data-level="${a.id}:shift">محدود بالدوام</button>
+          <button class="chip ${a.accessLevel==='full'?'on':''}" data-level="${a.id}:full">صلاحيات كاملة</button>
+        </div>${permBoxes(a)}
+        <button class="btn small ghost" data-save-perms="${a.id}">حفظ الخيارات الفردية</button>`}
+      </div>`).join('')}
+      <label>اسم المدير الجديد</label><input id="aName">
+      <label>رقم هاتفه</label><input id="aPhone" inputmode="tel">
+      <label>رقمه السري (6 أرقام على الأقل)</label><input id="aPin" inputmode="numeric">
+      <label>صلاحياته</label><select id="aLevel"><option value="shift">محدود بفترة الدوام (افتراضي)</option><option value="full">صلاحيات كاملة</option></select>
+      <div class="err" id="err"></div>
+      <button class="btn ghost" id="addAdmin">تسجيل مدير ثانٍ</button></div>`;
+    }
+    if(myPerms.accountTools) html+=`<div class="card"><h3>استرجاع رمز / حذف حساب</h3>
+    <label>النوع</label><select id="rRole"><option value="customer">عميل</option><option value="captain">كابتن</option></select>
+    <label>رقم الهاتف</label><input id="rPhone" inputmode="tel">
+    <label>رقم سري جديد</label><input id="rPin" inputmode="numeric">
+    <button class="btn small ghost" id="resetPin">تعيين الرقم السري</button>
+    <button class="btn small danger" id="delAcc">حذف الحساب</button></div>`;
+    html+=installAdminBtn();
+    html+=`<button class="btn ghost" id="out">تسجيل الخروج</button>`;
+    $('#app').innerHTML=html;
+    wireInstallAdmin();
+    if($('#saveS')) $('#saveS').onclick=async()=>{await api('/api/admin/settings',{method:'POST',body:{
+      commissionPct:Number($('#sComm').value),minTopup:Number($('#sMin').value),advanceCap:Number($('#sAdv').value),
+      bankakNumber:$('#sBankNum').value,bankakName:$('#sBankName').value,
+      openHour:Number($('#sOpen').value),closeHour:Number($('#sClose').value),
+      paused:$('#sPaused').checked,captainsOpen:$('#sCaps').checked}});
+      const ok=$('#ok');ok.textContent='اتحفظت الإعدادات';ok.style.display='block'};
+    document.querySelectorAll('[data-level]').forEach(b=>b.onclick=async()=>{
+      const [id,level]=b.dataset.level.split(':');
+      const d=await api(`/api/admin/admins/${id}/access`,{method:'POST',body:{accessLevel:level}});
+      if(!d.ok)alert(d.error);render()});
+    document.querySelectorAll('[data-save-perms]').forEach(b=>b.onclick=async()=>{
+      const id=b.dataset.savePerms, permissions={};
+      document.querySelectorAll(`[data-perm^="${id}:"]`).forEach(c=>{
+        const k=c.dataset.perm.split(':')[1];
+        permissions[k]=k==='dataScope'?(c.checked?'all':'shift'):c.checked;});
+      const d=await api(`/api/admin/admins/${id}/access`,{method:'POST',body:{permissions}});
+      if(!d.ok)alert(d.error);render()});
+    if($('#addAdmin')) $('#addAdmin').onclick=async()=>{const d=await api('/api/admin/admins',{method:'POST',body:{name:$('#aName').value,phone:$('#aPhone').value,pin:$('#aPin').value,accessLevel:$('#aLevel').value}});
+      if(!d.ok) return showErr($('#err'),d.error); render()};
+    if($('#resetPin')) $('#resetPin').onclick=async()=>{const d=await api('/api/admin/reset-pin',{method:'POST',body:{role:$('#rRole').value,phone:$('#rPhone').value,pin:$('#rPin').value}});alert(d.ok?'تم تعيين الرقم السري الجديد':d.error)};
+    if($('#delAcc')) $('#delAcc').onclick=async()=>{if(confirm('تحذف الحساب؟')){const d=await api('/api/admin/delete-account',{method:'POST',body:{role:$('#rRole').value,phone:$('#rPhone').value}});alert(d.ok?'اتحذف الحساب':d.error)}};
+    $('#out').onclick=()=>logout();
+    return;
+  }
+  const ov=await api('/api/admin/overview?hours='+adminHours);
+  const perms=ov.permissions||myPerms, limited=!!ov.shiftStartedAt;
+  const isOrders=view==='orders';
+  if(isOrders){ if(!['review','active'].includes(adminTab)) adminTab='review'; }
+  else if(['review','active'].includes(adminTab)) adminTab='captains';
+  let html=isOrders?`<h1>الطلبات</h1><p class="sub">مراجعة الطلبات والطلبات الجارية</p>`
+    :`<h1>وصّلها — الإدارة</h1><p class="sub">${esc(me.user.name||'')} (${levelAr(ov.accessLevel)})</p>
+
+  <div class="card"><h3>💰 ${limited?'أرباح دوامك':'عدّاد الربح'}</h3>
+  ${limited?`<p class="muted">من بداية دوامك ${timeAr(ov.shiftStartedAt)} لحدي هسي</p>`
+  :`<div class="chips">${[1,2,3,4,6,12,24,48,168].map(h=>`<button class="chip ${adminHours===h?'on':''}" data-h="${h}">${h===168?'أسبوع':h+' ساعة'}</button>`).join('')}
+  <input id="customH" type="number" placeholder="كم؟" style="width:90px;margin:0"><button class="chip" id="customGo">عرض</button></div>`}
+  <div class="row"><span>دخل العمولة</span><b class="green big">${fmt(ov.profit)} جنيه</b></div>
+  <div class="row"><span>طلبات اتسلمت</span><b>${ov.deliveredCount}</b></div>
+  <div class="row"><span>طلبات وصلت</span><b>${ov.ordersIn}</b></div>
+  <p class="muted">${limited?'في فترة دوامك':`آخر ${adminHours} ساعة`} — عملاء جدد ${ov.customers}، كباتن معتمدون ${ov.captainsApproved}${ov.totalDelivered!==null&&ov.totalDelivered!==undefined?`، إجمالي التسليمات ${ov.totalDelivered}`:''}</p></div>`;
+  if(!isOrders&&ov.launch){
+    const L=ov.launch;
+    html+=`<div class="card"><h3>🚀 عدّاد الإطلاق</h3>
+    <div class="row"><span>كباتن مسجلون</span><b>${L.captains} / 5</b></div>
+    ${L.captainsMilestone?'<div class="milestone">🎉 وصلنا أول خمسة كباتن مسجلين</div>':''}
+    <div class="row"><span>عملاء مسجلون</span><b>${L.customers} / 5</b></div>
+    ${L.customersMilestone?'<div class="milestone">🎉 وصلنا أول خمسة عملاء مسجلين</div>':''}
+    </div>`;
+  }
+  if(!isOrders&&perms.summary){
+    const toLocal=ts=>{const d=new Date(ts);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
+    html+=`<div class="card"><h3>📊 ملخص فترة</h3>
+    <label>من</label><input id="sumFrom" type="datetime-local" value="${toLocal(Date.now()-24*3600e3)}">
+    <label>إلى</label><input id="sumTo" type="datetime-local" value="${toLocal(Date.now())}">
+    <button class="btn ghost" id="sumGo">اعرض الملخص</button><div id="sumBody"></div></div>`;
+  }
+  html+=isOrders?`<div class="chips">
+    <button class="chip ${adminTab==='review'?'on':''}" data-t="review">مراجعة الطلبات ${ov.pendingReview?`<span class="badge">${ov.pendingReview}</span>`:''}</button>
+    <button class="chip ${adminTab==='active'?'on':''}" data-t="active">الطلبات الجارية</button>
+  </div><div id="adminBody"></div>`
+  :`<div class="chips">
+    <button class="chip ${adminTab==='captains'?'on':''}" data-t="captains">الكباتن ${ov.pendingCaptains?`<span class="badge">${ov.pendingCaptains}</span>`:''}</button>
+    <button class="chip ${adminTab==='topups'?'on':''}" data-t="topups">الشحن ${ov.pendingTopups?`<span class="badge">${ov.pendingTopups}</span>`:''}</button>
+    <button class="chip ${adminTab==='notifs'?'on':''}" data-t="notifs">الإشعارات</button>
+    ${perms.audit?`<button class="chip ${adminTab==='audit'?'on':''}" data-t="audit">سجل الحركات</button>`:''}
+  </div><div id="adminBody"></div>`;
+  $('#app').innerHTML=html;
+  document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{adminHours=+b.dataset.h;render()});
+  if($('#customGo')) $('#customGo').onclick=()=>{const v=Number($('#customH').value);if(v>0){adminHours=v;render()}};
+  if($('#sumGo')) $('#sumGo').onclick=async()=>{
+    const from=new Date($('#sumFrom').value).getTime(), to=new Date($('#sumTo').value).getTime();
+    const d=await api(`/api/admin/summary?from=${from}&to=${to}`);
+    const el=$('#sumBody');
+    if(!d.ok){el.innerHTML=`<p class="red">${esc(d.error)}</p>`;return}
+    const st=Object.entries(d.orders.byStatus).map(([k,v])=>`${statusAr(k)}: ${v}`).join(' · ')||'لا طلبات';
+    el.innerHTML=`
+    <div class="row"><span>طلبات وصلت</span><b>${d.orders.created}</b></div><p class="muted">${st}</p>
+    <div class="row"><span>اتسلمت</span><b>${d.orders.delivered}</b></div>
+    <div class="row"><span>أسعار توصيل المسلمة</span><b>${fmt(d.orders.feesDelivered)} جنيه</b></div>
+    ${d.orders.ownerDelivered?`<div class="row"><span>🏍 توصيل المالك بنفسه</span><b>${d.orders.ownerDelivered} طلب · ${fmt(d.orders.ownerFeesDelivered)} جنيه دون عمولة</b></div>`:''}
+    <div class="row"><span>ربح العمولة (دخل)</span><b class="green">${fmt(d.money.commissionProfit)} جنيه</b></div>
+    <div class="row"><span>شحن كباتن وارد (${d.money.topupApprovedCount})</span><b>${fmt(d.money.topupIn)} جنيه</b></div>
+    <div class="row"><span>إجمالي الوارد</span><b class="green">${fmt(d.money.cashIn)} جنيه</b></div>
+    <div class="row"><span>خصومات عمولة من محافظ الكباتن</span><b>${fmt(d.money.walletCommissionDebits)} جنيه</b></div>
+    <div class="row"><span>شحن مرفوض</span><b>${fmt(d.money.topupRejected)} جنيه</b></div>
+    <p class="muted">عملاء جدد ${d.people.customersNew} · كباتن جدد ${d.people.captainsNew} · اعتُمد ${d.people.captainsApproved}</p>
+    ${d.shifts.length?`<h4>دوامات المديرين</h4>${d.shifts.map(sh=>`<div class="row"><span>${esc(sh.adminName)}</span><span class="muted">${timeAr(sh.startedAt)} ← ${sh.endedAt?timeAr(sh.endedAt):'لسه شغال'}</span></div>`).join('')}`:''}
+    ${Object.keys(d.actionsByAdmin).length?`<h4>حركات كل مدير</h4>${Object.entries(d.actionsByAdmin).map(([k,v])=>`<div class="row"><span>${esc(k)}</span><b>${v}</b></div>`).join('')}`:''}`;
+  };
+  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{adminTab=b.dataset.t;render()});
+  const bodyEl=$('#adminBody');
+  if(adminTab==='review'||adminTab==='active'){
+    const d=await api('/api/admin/orders'+(adminTab==='review'?'?status=review':''));
+    const list=adminTab==='active'?(d.orders||[]).filter(o=>['available','accepted'].includes(o.status)):d.orders||[];
+    const isOwner=!!me.user.isOwner;
+    bodyEl.innerHTML=list.length?list.map(o=>orderCard(o,adminTab==='review'?`
+      <label>سعر التوصيل حسب المكان</label><input id="fee-${o.id}" inputmode="numeric" placeholder="مثال: 10000">
+      <label>تحديد المكان للكابتن (اختياري)</label><input id="place-${o.id}" placeholder="وصف أدق للمكان">
+      <button class="btn small" data-approve="${o.id}">اعتماد ونزول للكباتن</button>
+      ${isOwner?`<button class="btn small" data-take="${o.id}">🏍 أوصّله أنا</button>`:''}
+      <button class="btn small danger" data-reject="${o.id}">رفض</button>`
+      :o.ownerDeliver?`
+      <p class="muted" style="font-size:13px;margin:6px 0 0">⏱ عليك إيصال هذا الطلب في مدة لا تزيد عن 60 دقيقة<br>📞 اتصل بالعميل قبل شراء الطلب للتأكد</p>
+      ${o.quoteStatus!=='approved'?`<label>سعر الطلبات من المحل</label><input id="q-${o.id}" inputmode="numeric" placeholder="السعر بالجنيه">
+      <button class="btn small" data-owner-quote="${o.id}">إرسال السعر للعميل</button>`:''}
+      <button class="btn" data-owner-deliver="${o.id}">تم التسليم</button>`
+      :(isOwner&&o.status==='available'?`<button class="btn small" data-take="${o.id}">🏍 أوصّله أنا</button>`:''))).join('')
+      :'<div class="card">ما في طلبات هنا</div>';
+    document.querySelectorAll('[data-approve]').forEach(b=>b.onclick=async()=>{
+      const d=await api(`/api/admin/orders/${b.dataset.approve}/approve`,{method:'POST',body:{fee:Number($('#fee-'+b.dataset.approve).value),placeNote:$('#place-'+b.dataset.approve).value}});
+      if(!d.ok)alert(d.error);render()});
+    document.querySelectorAll('[data-take]').forEach(b=>b.onclick=async()=>{
+      const feeEl=$('#fee-'+b.dataset.take), placeEl=$('#place-'+b.dataset.take);
+      const d=await api(`/api/admin/orders/${b.dataset.take}/take`,{method:'POST',body:{
+        fee:feeEl?Number(feeEl.value):undefined,placeNote:placeEl?placeEl.value:undefined}});
+      if(!d.ok)alert(d.error);else alert('الطلب بقى معاك يا كابتن، تفاصيله ورقم العميل في «الطلبات الجارية»');
+      render()});
+    document.querySelectorAll('[data-owner-quote]').forEach(b=>b.onclick=async()=>{
+      const d=await api(`/api/admin/orders/${b.dataset.ownerQuote}/quote`,{method:'POST',body:{price:Number($('#q-'+b.dataset.ownerQuote).value)}});
+      if(!d.ok)alert(d.error);render()});
+    document.querySelectorAll('[data-owner-deliver]').forEach(b=>b.onclick=async()=>{
+      if(!confirm('تم تسليم الطلب للعميل؟'))return;
+      const d=await api(`/api/admin/orders/${b.dataset.ownerDeliver}/deliver`,{method:'POST',body:{}});
+      if(!d.ok)alert(d.error);else alert('تم التسليم، دون أي عمولة');
+      render()});
+    document.querySelectorAll('[data-reject]').forEach(b=>b.onclick=async()=>{
+      const reason=prompt('سبب الرفض (بيصل العميل)');if(reason===null)return;
+      await api(`/api/admin/orders/${b.dataset.reject}/reject`,{method:'POST',body:{reason}});render()});
+  } else if(adminTab==='captains'){
+    const d=await api('/api/admin/captains');
+    bodyEl.innerHTML=(d.captains||[]).length?d.captains.map(c=>`<div class="card">
+      <div class="row"><b>${esc(c.name)}</b><span>${statusAr(c.status)}</span></div>
+      <p>الهاتف: ${esc(c.phone)} · اللوحة: ${esc(c.plate)} · الرصيد: ${fmt(c.balance)} جنيه</p>
+      ${c.license?`<img src="${c.license}" style="max-width:100%;border-radius:10px">`:''}
+      ${c.status==='pending'?`<button class="btn small" data-cap-ok="${c.id}">اعتماد</button><button class="btn small danger" data-cap-no="${c.id}">رفض</button>`:''}
+      </div>`).join(''):'<div class="card">ما في كباتن بعد</div>';
+    document.querySelectorAll('[data-cap-ok]').forEach(b=>b.onclick=async()=>{await api(`/api/admin/captains/${b.dataset.capOk}/approve`,{method:'POST',body:{}});render()});
+    document.querySelectorAll('[data-cap-no]').forEach(b=>b.onclick=async()=>{await api(`/api/admin/captains/${b.dataset.capNo}/reject`,{method:'POST',body:{}});render()});
+  } else if(adminTab==='topups'){
+    const d=await api('/api/admin/topups');
+    bodyEl.innerHTML=(d.topups||[]).length?d.topups.map(t=>`<div class="card">
+      <div class="row"><b>${esc(t.captainName)} — ${fmt(t.amount)} جنيه</b><span>${statusAr(t.status)}</span></div>
+      <p class="muted">${esc(t.captainPhone)}</p>
+      ${t.receipt?`<img src="${t.receipt}" style="max-width:100%;border-radius:10px">`:''}
+      ${t.status==='pending'?`<button class="btn small" data-top-ok="${t.id}">اعتماد الشحن</button><button class="btn small danger" data-top-no="${t.id}">رفض</button>`:''}
+      </div>`).join(''):'<div class="card">ما في طلبات شحن</div>';
+    document.querySelectorAll('[data-top-ok]').forEach(b=>b.onclick=async()=>{const d=await api(`/api/admin/topups/${b.dataset.topOk}/approve`,{method:'POST',body:{}});if(!d.ok)alert(d.error);render()});
+    document.querySelectorAll('[data-top-no]').forEach(b=>b.onclick=async()=>{await api(`/api/admin/topups/${b.dataset.topNo}/reject`,{method:'POST',body:{}});render()});
+  } else if(adminTab==='audit'){
+    const d=await api('/api/admin/audit');
+    bodyEl.innerHTML=((d.shifts||[]).length?`<div class="card"><h3>دوامات المديرين</h3>${d.shifts.map(sh=>
+      `<div class="row"><span>${esc(sh.adminName)}</span><span class="muted">${timeAr(sh.startedAt)} ← ${sh.endedAt?timeAr(sh.endedAt):'لسه شغال'}</span></div>`).join('')}</div>`:'')
+      +((d.audit||[]).length?d.audit.map(a=>
+      `<div class="card"><div class="row"><b>${esc(a.actorName||a.actor)}</b><span class="muted">${timeAr(a.at)}</span></div>
+       <p>${actionAr(a.action)}${a.detail?' — '+esc(a.detail):''}</p></div>`).join('')
+      :'<div class="card">ما في حركات مسجلة</div>');
+  } else {
+    const d=await api('/api/notifications');
+    bodyEl.innerHTML=(d.notifications||[]).length?d.notifications.map(n=>
+      `<div class="card">${n.read?'':'<span class="badge">جديد</span> '}${esc(n.text)}<p class="muted">${new Date(n.at).toLocaleString('ar-EG')}</p></div>`).join('')
+      :'<div class="card">لا توجد إشعارات</div>';
+    await api('/api/notifications/read',{method:'POST',body:{}}); poll();
+  }
+}
+
+async function render(){
+  if(!me) return renderAuth();
+  return renderAdmin();
+}
+(async()=>{
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(()=>{});
+  if(token){ await enterApp(); return; }
+  info=await api('/api/admin/bootstrap').catch(()=>null);
+  renderAuth();
+})();
+</script>
+</body>
+</html>
