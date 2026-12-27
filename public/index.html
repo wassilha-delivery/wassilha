@@ -166,7 +166,7 @@ function renderAuth(){
     <div class="err" id="err"></div>
     <button class="btn" id="go">${authMode==='login'?'دخول':'إنشاء الحساب'}</button>
   </div>
-  <p class="muted" style="text-align:center">واتساب العمل: ${esc(info?info.whatsapp:'')}</p>`;
+  <p class="muted" style="text-align:center">واتساب العمل: <span dir="ltr" style="unicode-bidi:isolate">${esc((info&&info.whatsapp)||'0963694005')}</span></p>`;
   wireInstall();
   document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
     authRole=t.dataset.r; role=authRole;
@@ -351,7 +351,7 @@ async function renderCustomer(){
     document.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=async()=>{if(confirm('تلغي الطلب؟')){const d=await api(`/api/orders/${b.dataset.cancel}/cancel`,{method:'POST',body:{}});if(!d.ok)alert(d.error);render()}});
   } else {
     $('#app').innerHTML=`<h1>حسابي</h1><div class="card"><p>رقم الهاتف: ${esc(me.user.phone)}</p>
-    <p class="muted">واتساب العمل: ${esc(info.whatsapp)}</p></div>
+    <p class="muted">واتساب العمل: <span dir="ltr" style="unicode-bidi:isolate">${esc((info&&info.whatsapp)||'0963694005')}</span></p></div>
     <button class="btn ghost" id="out">تسجيل الخروج</button>
     <button class="btn danger" id="del">حذف حسابي</button>`;
     $('#out').onclick=()=>logout();
