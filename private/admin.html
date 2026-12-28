@@ -395,7 +395,7 @@ async function renderAdmin(){
     ${d.shifts.length?`<h4>دوامات المديرين</h4>${d.shifts.map(sh=>`<div class="row"><span>${esc(sh.adminName)}</span><span class="muted">${timeAr(sh.startedAt)} ← ${sh.endedAt?timeAr(sh.endedAt):'لسه شغال'}</span></div>`).join('')}`:''}
     ${Object.keys(d.actionsByAdmin).length?`<h4>حركات كل مدير</h4>${Object.entries(d.actionsByAdmin).map(([k,v])=>`<div class="row"><span>${esc(k)}</span><b>${v}</b></div>`).join('')}`:''}`;
   };
-  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{adminTab=b.dataset.t;render()});
+  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=async()=>{adminTab=b.dataset.t;await render();const el=document.querySelector('#adminBody');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})});
   const bodyEl=$('#adminBody');
   if(adminTab==='review'||adminTab==='active'){
     const d=await api('/api/admin/orders'+(adminTab==='review'?'?status=review':''));
@@ -435,13 +435,15 @@ async function renderAdmin(){
       const reason=prompt('سبب الرفض (بيصل العميل)');if(reason===null)return;
       await api(`/api/admin/orders/${b.dataset.reject}/reject`,{method:'POST',body:{reason}});render()});
   } else if(adminTab==='captains'){
-    const d=await api('/api/admin/captains');
-    bodyEl.innerHTML=(d.captains||[]).length?d.captains.map(c=>`<div class="card">
+        const d=await api('/api/admin/captains');
+        const caps=[...(d.captains||[])].sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1
+        const pend=caps.filter(c=>c.status==='pending').length; 
+        bodyEl.innerHTML=(caps.length?`<div class="card"><h3>🏍 قائمة الكباتن (${caps.length})</h3><p class="muted">${pend?pend+' كابتن جديد بانتظار الاعتماد — يظهرون أول القائمة':'لا كباتن بانتظار الاعتماد'}</p></div>`:'')+(caps.length?caps.map(c=>`<div class="card">
       <div class="row"><b>${esc(c.name)}</b><span>${statusAr(c.status)}</span></div>
       <p>الهاتف: ${esc(c.phone)} · اللوحة: ${esc(c.plate)} · الرصيد: ${fmt(c.balance)} جنيه</p>
       ${c.license?`<img src="${c.license}" style="max-width:100%;border-radius:10px">`:''}
       ${c.status==='pending'?`<button class="btn small" data-cap-ok="${c.id}">اعتماد</button><button class="btn small danger" data-cap-no="${c.id}">رفض</button>`:''}
-      </div>`).join(''):'<div class="card">ما في كباتن بعد</div>';
+      </div>`).join(''):'<div class="card">ما في كباتن بعد</div>');
     document.querySelectorAll('[data-cap-ok]').forEach(b=>b.onclick=async()=>{await api(`/api/admin/captains/${b.dataset.capOk}/approve`,{method:'POST',body:{}});render()});
     document.querySelectorAll('[data-cap-no]').forEach(b=>b.onclick=async()=>{await api(`/api/admin/captains/${b.dataset.capNo}/reject`,{method:'POST',body:{}});render()});
   } else if(adminTab==='topups'){
