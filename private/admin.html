@@ -348,13 +348,12 @@ async function renderAdmin(){
   <p class="muted">${limited?'في فترة دوامك':`آخر ${adminHours} ساعة`} — عملاء جدد ${ov.customers}، كباتن معتمدون ${ov.captainsApproved}${ov.totalDelivered!==null&&ov.totalDelivered!==undefined?`، إجمالي التسليمات ${ov.totalDelivered}`:''}</p></div>`;
   if(!isOrders&&ov.launch){
     const L=ov.launch;
-    html+=`<div class="card"><h3>🚀 عدّاد الإطلاق</h3>
-    <div class="row"><span>كباتن مسجلون</span><b>${L.captains} / 5</b></div>
-    ${L.captainsMilestone?'<div class="milestone">🎉 وصلنا أول خمسة كباتن مسجلين</div>':''}
-    <div class="row"><span>عملاء مسجلون</span><b>${L.customers} / 5</b></div>
-    ${L.customersMilestone?'<div class="milestone">🎉 وصلنا أول خمسة عملاء مسجلين</div>':''}
-    </div>`;
-  }
+    html+=`<div class="card"><h3>📊 العدّادات</h3>
+    <div class="row"><span>كباتن مسجلون</span><b>${L.captains}</b></div>
+    
+    <div class="row"><span>عملاء مسجلون</span><b>${L.customers}</b></div>
+    
+    </div>`;}    
   if(!isOrders&&perms.summary){
     const toLocal=ts=>{const d=new Date(ts);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
     html+=`<div class="card"><h3>📊 ملخص فترة</h3>
