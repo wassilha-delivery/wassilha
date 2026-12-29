@@ -441,10 +441,12 @@ async function renderAdmin(){
       <div class="row"><b>${esc(c.name)}</b><span>${statusAr(c.status)}</span></div>
       <p>الهاتف: ${esc(c.phone)} · اللوحة: ${esc(c.plate)} · الرصيد: ${fmt(c.balance)} جنيه</p>
       ${c.license?`<img src="${c.license}" style="max-width:100%;border-radius:10px">`:''}
-      ${c.status==='pending'?`<button class="btn small" data-cap-ok="${c.id}">اعتماد</button><button class="btn small danger" data-cap-no="${c.id}">رفض</button>`:''}
+      ${c.status==='pending'?`<button class="btn small" data-cap-ok="${c.id}">اعتماد</button><button class="btn small danger" data-cap-no="${c.id}">رفض</button>`:''}       
+      <button class="btn small" data-cap-bal="${c.id}">تعديل الرصيد</button>
       </div>`).join(''):'<div class="card">ما في كباتن بعد</div>');
     document.querySelectorAll('[data-cap-ok]').forEach(b=>b.onclick=async()=>{await api(`/api/admin/captains/${b.dataset.capOk}/approve`,{method:'POST',body:{}});render()});
-    document.querySelectorAll('[data-cap-no]').forEach(b=>b.onclick=async()=>{await api(`/api/admin/captains/${b.dataset.capNo}/reject`,{method:'POST',body:{}});render()});
+    document.querySelectorAll('[data-cap-no]').forEach(b=>b.onclick=async()=>{await api(`/api/admin/captains/${b.dataset.capNo}/reject`,{method:'POST',body:{}});render()});     
+    document.querySelectorAll('[data-cap-bal]').forEach(b=>b.onclick=async()=>{const v=prompt('مبلغ التعديل: موجب للزيادة وسالب للنقصان (مثال: -10000)');if(v===null||v.trim()==='')return;const d=await api(`/api/admin/captains/${b.dataset.capBal}/balance`,{method:'POST',body:{delta:Number(v)}});if(!d.ok)alert(d.error);else alert('الرصيد الحالي: '+d.balance+' جنيه');render()});
   } else if(adminTab==='topups'){
     const d=await api('/api/admin/topups');
     bodyEl.innerHTML=(d.topups||[]).length?d.topups.map(t=>`<div class="card">
