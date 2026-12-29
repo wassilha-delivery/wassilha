@@ -462,7 +462,9 @@ async function renderAdmin(){
   } else if(adminTab==='customers'){
     const d=await api('/api/admin/customers');
     const list=d.customers||[];
-    bodyEl.innerHTML=(list.length?`<div class="card"><h3>👥 قائمة العملاء (${list.length})</h3></div>`:'')+(list.length?list.map(c=>`<div class="card"><div class="row"><b dir="ltr">${esc(c.phone)}</b><span>${c.orders} طلب</span></div><p class="muted">سجل في ${new Date(c.createdAt).toLocaleString('ar-EG')}</p></div>`).join(''):'<div class="card">ما في عملاء بعد</div>');
+    bodyEl.innerHTML=(list.length?`<div class="card"><h3>👥 قائمة العملاء (${list.length})</h3></div>`:'')+(list.length?list.map(c=>`<div class="card">
+    <div class="row"><b dir="ltr">${esc(c.phone)}</b><span>${c.orders} طلب</span></div><button class="btn small danger" data-cust-del="${esc(c.phone)}">حذف العميل</button><p class="muted">سجل في ${new Date(c.createdAt).toLocaleString('ar-EG')}</p></div>`).join(''):'<div class="card">ما في عملاء بعد</div>');     
+    document.querySelectorAll('[data-cust-del]').forEach(b=>b.onclick=async()=>{if(!confirm('تحذف العميل '+b.dataset.custDel+' نهائيًا؟'))return;const d=await api('/api/admin/delete-account',{method:'POST',body:{role:'customer',phone:b.dataset.custDel}});alert(d.ok?'اتحذف العميل':d.error);render()});
   } else if(adminTab==='topups'){
     const d=await api('/api/admin/topups');
     bodyEl.innerHTML=(d.topups||[]).length?d.topups.map(t=>`<div class="card">
