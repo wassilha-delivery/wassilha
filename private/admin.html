@@ -50,6 +50,15 @@ a{color:var(--green)}
 .hide{display:none!important}
 .toast{position:fixed;top:14px;right:14px;left:14px;max-width:532px;margin:0 auto;background:var(--green);color:#04240f;border-radius:16px;padding:16px;font-size:17px;font-weight:800;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.45);cursor:pointer;display:none}
 .milestone{background:#0f3520;border:1px solid var(--green);border-radius:12px;padding:12px;margin:8px 0;font-weight:800;color:#8fe6ae}
+.lampwrap{text-align:center;padding:6px 0 2px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .lamp{font-size:64px;line-height:1;filter:grayscale(1) brightness(.45);transition:filter .45s}
+  .lampwrap.on .lamp{filter:none;text-shadow:0 0 34px rgba(255,214,90,.95)}
+  .cord{width:3px;height:44px;background:#5a6b62;margin:0 auto;border-radius:2px;transition:height .18s}
+  .lampwrap:active .cord{height:58px}
+  .knob{width:14px;height:14px;border-radius:50%;background:#8fa79a;margin:0 auto}
+  .lamphint{color:var(--muted);font-size:14px;margin-top:8px}
+  #loginCard{opacity:.12;filter:blur(3px);pointer-events:none;transition:opacity .5s,filter .5s}
+  #loginCard.on{opacity:1;filter:none;pointer-events:auto}
 </style>
 </head>
 <body>
@@ -139,8 +148,9 @@ function renderAuth(){
   $('#nav').classList.add('hide');
   const first=info&&!info.adminExists;
   $('#app').innerHTML=`${header()}
-  <h2 style="text-align:center">${first?'إنشاء حساب المدير':'دخول الإدارة'}</h2>
-  <div class="card">
+  <h2 style="text-align:center">${first?'إنشاء حساب المدير':'دخول الإدارة'}</h2>   
+  <div class="lampwrap" id="lampWrap"><div class="lamp">💡</div><div class="cord"></div><div class="knob"></div><div class="lamphint">اسحب الحبل عشان تنور وتدخل</div></div>
+  <div class="card" id="loginCard">
     ${first?'<label>اسم المدير (مستعار)</label><input id="name" placeholder="مثال: كابتن لوتس">':''}
     <label>رقم الهاتف</label><input id="phone" inputmode="tel" placeholder="09xxxxxxxx">
     <label>الرقم السري</label><input id="pin" type="password" inputmode="numeric" placeholder="••••••">
@@ -148,7 +158,8 @@ function renderAuth(){
     <button class="btn" id="go">${first?'إنشاء حساب المدير':'دخول الإدارة'}</button>
   </div>
   ${installAdminBtn()}`;
-  wireInstallAdmin();
+  wireInstallAdmin();   
+  $('#lampWrap').onclick=()=>{$('#lampWrap').classList.toggle('on');$('#loginCard').classList.toggle('on')};
   $('#go').onclick=async()=>{
     const err=$('#err'); err.style.display='none';
     const body={role:'admin',phone:$('#phone').value,pin:$('#pin').value};
