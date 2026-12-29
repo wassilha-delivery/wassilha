@@ -801,6 +801,8 @@ async function api(req, res, url) {
     }
     saveDb(); return send(res, 200, { ok: true, order: pubOrder(o, 'admin') });
   }
+  if (p === '/api/admin/customers')
+    return send(res, 200, { ok: true, customers: db.customers.filter(c => inScope(me, c.createdAt)).slice().reverse().map(c => ({ id: c.id, phone: c.phone, createdAt: c.createdAt, orders: db.orders.filter(o => o.customerId === c.id).length })) });
   if (p === '/api/admin/captains')
     return send(res, 200, { ok: true, captains: db.captains.filter(c => inScope(me, c.createdAt)).slice().reverse().map(c => pubCaptain(c, true)) });
   if ((m = /^\/api\/admin\/captains\/(\d+)\/(approve|reject)$/.exec(p)) && method === 'POST') {
