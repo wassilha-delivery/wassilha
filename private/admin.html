@@ -436,7 +436,7 @@ async function renderAdmin(){
       await api(`/api/admin/orders/${b.dataset.reject}/reject`,{method:'POST',body:{reason}});render()});
   } else if(adminTab==='captains'){
         const d=await api('/api/admin/captains');
-        const caps=[...(d.captains||[])].sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1
+        const caps=[...(d.captains||[])].sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1));
         const pend=caps.filter(c=>c.status==='pending').length; 
         bodyEl.innerHTML=(caps.length?`<div class="card"><h3>🏍 قائمة الكباتن (${caps.length})</h3><p class="muted">${pend?pend+' كابتن جديد بانتظار الاعتماد — يظهرون أول القائمة':'لا كباتن بانتظار الاعتماد'}</p></div>`:'')+(caps.length?caps.map(c=>`<div class="card">
       <div class="row"><b>${esc(c.name)}</b><span>${statusAr(c.status)}</span></div>
