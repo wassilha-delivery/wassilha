@@ -1,4 +1,4 @@
-const C='wassilha-v8';
+const C='wassilha-v9';
 const SHELL=['/','/manifest.webmanifest?v=2','/icon-v2-192.png','/icon-v2-512.png'];
 const SHELL_PATHS=SHELL.map(s=>s.split('?')[0]);
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
