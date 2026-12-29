@@ -815,6 +815,17 @@ async function api(req, res, url) {
     return send(res, 200, { ok: true, topups: db.topups.filter(t => inScope(me, t.createdAt)).slice().reverse().slice(0, 100).map(t => ({
       ...t, captainName: (db.captains.find(c => c.id === t.captainId) || {}).name || '',
       captainPhone: (db.captains.find(c => c.id === t.captainId) || {}).phone || '' })) });
+  if ((m = /^\/api\/admin\/captains\/(\d+)\/balance$/.exec(p)) && method === 'POST') {
+    const c = db.captains.find(x => x.id === +m[1]);
+    if (!c) return fail(res, 404, 'الكابتن غير موجود');
+    const delta = Math.round(Number(body.delta) || 0);
+    if (!delta) return fail(res, 400, 'أدخل مبلغ التعديل');
+    c.balance = Math.max(0, c.balance + delta);
+    db.walletTx.push({ id: nextId(), captainId: c.id, type: 'adjust', amount: delta, balanceAfter: c.balance, at: now() });
+    notify('captain', c.id, 'topup', `تم تعديل رصيدك، رصيدك الحالي ${c.balance} جنيه`);
+    auditAdmin(me, 'adjust-balance', `${c.phone} ${delta} -> ${c.balance}`); saveDb();
+    return send(res, 200, { ok: true, balance: c.balance });
+  }
   if ((m = /^\/api\/admin\/topups\/(\d+)\/(approve|reject)$/.exec(p)) && method === 'POST') {
     const t = db.topups.find(x => x.id === +m[1]);
     if (!t || !inScope(me, t.createdAt)) return fail(res, 404, 'طلب الشحن غير موجود');
