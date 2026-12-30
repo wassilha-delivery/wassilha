@@ -674,6 +674,12 @@ async function api(req, res, url) {
 
   // ----- الإدارة -----
   if (me.role !== 'admin') return fail(res, 403, 'للإدارة فقط');
+    
+  // فتح صفحة الإدارة بجلسة محفوظة: يُسجَّل في سجل الحركات، بحد أقصى مرة كل 5 دقائق لكل مدير   
+  if (p === '/api/admin/open' && method === 'POST') {     
+    const last = [...db.audit].reverse().find(a => a.action === 'admin-open' && a.actorId === me.user.id);     
+    if (!last || now() - last.at >= 5 * 60 * 1000) { auditAdmin(me, 'admin-open', me.user.phone || ''); saveDb(); }     
+    return send(res, 200, { ok: true });   }   
   if (p === '/api/admin/overview') {
     const from = scopeFrom(me);
     const hours = Math.min(24 * 30, Math.max(1, Number(url.searchParams.get('hours')) || 24));

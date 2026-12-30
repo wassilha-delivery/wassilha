@@ -195,7 +195,8 @@ async function enterApp(){
     return;
   }
   clearTimeout(retryTimer);
-  me=d; view='home'; firstPoll=true; lastNotifId=0;
+  me=d; view='home'; firstPoll=true; lastNotifId=0;   
+  api('/api/admin/open',{method:'POST',body:{}}); // تسجيل فتح الإدارة في سجل الحركات (الخادم يمنع التكرار خلال 5 دقائق)
   renderNav(); render();
   clearInterval(pollTimer); pollTimer=setInterval(poll,5000); poll();
 }
@@ -261,7 +262,7 @@ async function poll(){
 let adminHours=24, adminTab='captains';
 const levelAr=l=>({owner:'المالك',shift:'مدير — محدود بفترة الدوام',full:'مدير — صلاحيات كاملة',custom:'مدير — صلاحيات مخصصة'}[l]||l);
 const timeAr=ts=>ts?new Date(ts).toLocaleString('ar-EG',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'numeric'}):'—';
-const actionAr=a=>({login:'دخول (بداية دوام)',logout:'خروج (نهاية دوام)','approve-order':'اعتماد طلب','reject-order':'رفض طلب','owner-take-order':'المالك أخذ طلبًا ليوصّله بنفسه','owner-quote-order':'المالك أرسل سعر الطلبات للعميل','owner-deliver-order':'المالك سلّم طلبًا بنفسه','approve-captain':'اعتماد كابتن','reject-captain':'رفض كابتن','approve-topup':'اعتماد شحن','reject-topup':'رفض شحن',settings:'تعديل إعدادات','add-admin':'إضافة مدير','admin-access':'تعديل صلاحيات مدير','reset-pin':'تعيين رقم سري','delete-account':'حذف حساب',register:'تسجيل',lockout:'قفل محاولات'}[a]||a);
+const actionAr=a=>({'admin-open':'فتح الإدارة',login:'دخول (بداية دوام)',logout:'خروج (نهاية دوام)','approve-order':'اعتماد طلب','reject-order':'رفض طلب','owner-take-order':'المالك أخذ طلبًا ليوصّله بنفسه','owner-quote-order':'المالك أرسل سعر الطلبات للعميل','owner-deliver-order':'المالك سلّم طلبًا بنفسه','approve-captain':'اعتماد كابتن','reject-captain':'رفض كابتن','approve-topup':'اعتماد شحن','reject-topup':'رفض شحن',settings:'تعديل إعدادات','add-admin':'إضافة مدير','admin-access':'تعديل صلاحيات مدير','reset-pin':'تعيين رقم سري','delete-account':'حذف حساب',register:'تسجيل',lockout:'قفل محاولات'}[a]||a);
 async function renderAdmin(){
   const myPerms=me.user.permissions||{};
   if(view==='account'){
