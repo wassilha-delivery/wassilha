@@ -8,7 +8,9 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const PORT = process.env.PORT || process.env.SERVER_PORT || 3000;
+const PORT = process.env.PORT || process.env.SERVER_PORT || 3000; 
+// مفتاح فتح الطلبات: مغلق افتراضيًا (مرحلة التسجيلات). لإعادة فتح الطلبات اضبط ORDERS_OPEN=1 في بيئة الخادم وأعد تشغيله. 
+const ORDERS_OPEN = process.env.ORDERS_OPEN === '1';
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const DB_FILE = path.join(DATA_DIR, 'db.json');
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -541,7 +543,8 @@ async function api(req, res, url) {
 
   // ----- العميل -----
   if (p === '/api/orders' && method === 'POST') {
-    if (!need('customer')) return fail(res, 403, 'للعملاء فقط');
+    if (!need('customer')) return fail(res, 403, 'للعملاء فقط');     
+    if (!ORDERS_OPEN) return fail(res, 403, 'التطبيق في مرحلة استقبال التسجيلات فقط، الطلبات لسه ما بدت');
     if (!isOpen()) return fail(res, 403, db.settings.paused ? 'الخدمة متوقفة مؤقتًا' :
       `الخدمة من ${db.settings.openHour} صباحًا إلى ${db.settings.closeHour - 12} ليلًا`);
     const fromText = clean(body.fromText, 200), items = clean(body.items, 1000);
