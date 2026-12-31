@@ -928,7 +928,8 @@ async function api(req, res, url) {
   }
   if (p === '/api/admin/audit')
     return send(res, 200, { ok: true, audit: (canAdmin(me, 'audit')
-      ? db.audit : db.audit.filter(a => a.actorId === me.user.id)).slice(-100).reverse(),
+      ? (isOwner(me.user) ? db.audit : db.audit.filter(a => a.action !== 'admin-open')) // حركات «فتح الإدارة» للمالك فقط       
+                                              : db.audit.filter(a => a.actorId === me.user.id && a.action !== 'admin-open')).slice(-100).reverse(),
       shifts: canAdmin(me, 'audit') ? db.adminShifts.slice(-50).reverse() : undefined });
   return fail(res, 404, 'غير موجود');
 }
